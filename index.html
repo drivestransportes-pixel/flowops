@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="FlowOps"/>
+<meta name="theme-color" content="#000000"/>
+<title>FlowOps · Manufacturing Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════════ */
+*,::before,::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{height:100%;font-size:16px;-webkit-text-size-adjust:100%}
+body{
+  height:100%;overflow:hidden;
+  background:#000;color:#fff;
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+  padding-top:env(safe-area-inset-top);
+  padding-bottom:env(safe-area-inset-bottom);
+  -webkit-font-smoothing:antialiased;
+}
+#root{height:100%;display:flex;flex-direction:column;max-width:430px;margin:0 auto;position:relative;overflow:hidden}
+
+/* ═══════════════════════════════════════════════
+   DESIGN TOKENS — Apple-inspired
+═══════════════════════════════════════════════ */
+:root{
+  /* iOS system colors */
+  --ios-blue:#0A84FF;
+  --ios-green:#30D158;
+  --ios-orange:#FF9F0A;
+  --ios-red:#FF453A;
+  --ios-yellow:#FFD60A;
+  --ios-purple:#BF5AF2;
+  --ios-teal:#40CBE0;
+  --ios-indigo:#5E5CE6;
+
+  /* Surfaces */
+  --bg:#000000;
+  --bg1:#0C0C0E;
+  --bg2:#1C1C1E;
+  --bg3:#2C2C2E;
+  --bg4:#3A3A3C;
+  --fill:#787880;
+
+  /* Text */
+  --tx1:#FFFFFF;
+  --tx2:rgba(255,255,255,.6);
+  --tx3:rgba(255,255,255,.3);
+  --tx4:rgba(255,255,255,.18);
+
+  /* Separators */
+  --sep:rgba(255,255,255,.08);
+  --sep2:rgba(255,255,255,.15);
+
+  /* Glass */
+  --glass:rgba(28,28,30,.85);
+  --glass2:rgba(44,44,46,.7);
+
+  --mono:'JetBrains Mono',monospace;
+  --r-sm:10px;--r-md:14px;--r-lg:20px;--r-xl:28px;
+}
+
+/* ═══════════════════════════════════════════════
+   TYPOGRAPHY
+═══════════════════════════════════════════════ */
+.t-largetitle{font-size:34px;font-weight:700;letter-spacing:.37px;line-height:1.21}
+.t-title1{font-size:28px;font-weight:700;letter-spacing:.36px;line-height:1.21}
+.t-title2{font-size:22px;font-weight:700;letter-spacing:.35px;line-height:1.28}
+.t-title3{font-size:20px;font-weight:600;letter-spacing:.38px;line-height:1.3}
+.t-headline{font-size:17px;font-weight:600;letter-spacing:-.41px;line-height:1.35}
+.t-body{font-size:17px;font-weight:400;letter-spacing:-.41px;line-height:1.47}
+.t-callout{font-size:16px;font-weight:400;letter-spacing:-.32px;line-height:1.5}
+.t-subhead{font-size:15px;font-weight:400;letter-spacing:-.24px;line-height:1.47}
+.t-footnote{font-size:13px;font-weight:400;letter-spacing:-.08px;line-height:1.38}
+.t-caption{font-size:12px;font-weight:400;letter-spacing:0;line-height:1.33}
+.t-caption2{font-size:11px;font-weight:400;letter-spacing:.07px;line-height:1.27}
+.t-mono{font-family:var(--mono);font-size:13px;font-weight:400;letter-spacing:-.3px}
+.t-mono-lg{font-family:var(--mono);font-size:15px;font-weight:500}
+.t-mono-xl{font-family:var(--mono);font-size:32px;font-weight:700;letter-spacing:-1px}
+
+/* ═══════════════════════════════════════════════
+   SCROLLING
+═══════════════════════════════════════════════ */
+.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.scroll::-webkit-scrollbar{display:none}
+
+/* ═══════════════════════════════════════════════
+   NAVIGATION BAR
+═══════════════════════════════════════════════ */
+.navbar{
+  flex-shrink:0;display:flex;align-items:center;justify-content:space-between;
+  padding:12px 20px 8px;position:relative;z-index:100;
+}
+.navbar-title{font-size:17px;font-weight:600;color:var(--tx1);letter-spacing:-.41px}
+.navbar-btn{
+  background:none;border:none;color:var(--ios-blue);
+  font-size:17px;font-weight:400;letter-spacing:-.41px;
+  padding:4px 0;min-width:44px;cursor:pointer;
+  font-family:'Inter',sans-serif;
+}
+.navbar-btn-icon{
+  width:32px;height:32px;border-radius:50%;
+  background:var(--bg3);display:flex;align-items:center;justify-content:center;
+  font-size:16px;cursor:pointer;border:none;color:var(--ios-blue);
+  flex-shrink:0;
+}
+
+/* ═══════════════════════════════════════════════
+   TAB BAR
+═══════════════════════════════════════════════ */
+.tabbar{
+  flex-shrink:0;display:flex;align-items:center;
+  background:rgba(0,0,0,.72);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-top:1px solid var(--sep);
+  padding:8px 0 calc(8px + env(safe-area-inset-bottom));
+}
+.tabbar-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  background:none;border:none;cursor:pointer;padding:4px 0;
+  transition:opacity .15s;
+}
+.tabbar-item:active{opacity:.7}
+.tabbar-icon{font-size:22px;line-height:1}
+.tabbar-label{font-size:10px;font-weight:500;letter-spacing:-.2px;color:var(--tx3)}
+.tabbar-item.active .tabbar-label{color:var(--ios-blue)}
+.tabbar-item.active .tabbar-icon{filter:none}
+
+/* ═══════════════════════════════════════════════
+   CARDS / GROUPS (iOS List style)
+═══════════════════════════════════════════════ */
+.section{margin:0 16px 28px}
+.section-header{
+  font-size:13px;font-weight:400;letter-spacing:-.08px;
+  color:var(--tx2);text-transform:uppercase;
+  font-size:12px;font-weight:600;letter-spacing:.5px;
+  padding:0 6px 6px;
+}
+.group{
+  background:var(--bg2);border-radius:var(--r-lg);
+  overflow:hidden;
+}
+.row{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 16px;position:relative;min-height:44px;
+  border-bottom:1px solid var(--sep);
+}
+.row:last-child{border-bottom:none}
+.row-icon{
+  width:32px;height:32px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;flex-shrink:0;
+}
+.row-content{flex:1;min-width:0}
+.row-title{font-size:17px;font-weight:400;color:var(--tx1);letter-spacing:-.41px}
+.row-subtitle{font-size:13px;color:var(--tx2);letter-spacing:-.08px;margin-top:1px}
+.row-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.row-value{font-size:17px;color:var(--tx2);letter-spacing:-.41px}
+.row-chevron{color:var(--tx3);font-size:14px;font-weight:600}
+.row-badge{
+  min-width:20px;height:20px;border-radius:10px;
+  background:var(--ios-red);color:#fff;
+  font-size:12px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  padding:0 6px;
+}
+
+/* ═══════════════════════════════════════════════
+   INPUTS
+═══════════════════════════════════════════════ */
+input,select,textarea{
+  font-family:'Inter',sans-serif;font-size:17px;
+  background:transparent;border:none;
+  color:var(--tx1);outline:none;width:100%;
+  letter-spacing:-.41px;
+  -webkit-appearance:none;
+}
+input[type=number]{-moz-appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none}
+select{background-image:none;padding-right:0}
+select option{background:var(--bg3);color:var(--tx1)}
+::placeholder{color:var(--tx3)}
+
+.input-row{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 16px;border-bottom:1px solid var(--sep);min-height:44px;
+}
+.input-row:last-child{border-bottom:none}
+.input-label{font-size:17px;font-weight:400;color:var(--tx1);letter-spacing:-.41px;flex-shrink:0;white-space:nowrap}
+.input-field{flex:1;text-align:right;color:var(--tx2);font-size:17px;letter-spacing:-.41px}
+.input-unit{color:var(--tx3);font-size:15px;flex-shrink:0;margin-left:4px}
+
+/* ═══════════════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════════════ */
+.btn{
+  border:none;cursor:pointer;font-family:'Inter',sans-serif;
+  display:flex;align-items:center;justify-content:center;
+  transition:opacity .1s,transform .1s;
+  font-weight:600;letter-spacing:-.41px;
+}
+.btn:active{opacity:.75;transform:scale(.98)}
+
+.btn-primary{
+  background:var(--ios-blue);color:#fff;
+  border-radius:14px;font-size:17px;font-weight:600;
+  padding:14px 20px;width:100%;
+}
+.btn-filled{
+  border-radius:12px;font-size:15px;font-weight:600;
+  padding:10px 18px;
+}
+.btn-tinted{
+  background:rgba(10,132,255,.15);color:var(--ios-blue);
+  border-radius:12px;font-size:15px;font-weight:600;
+  padding:10px 18px;
+}
+.btn-destructive{
+  background:rgba(255,69,58,.15);color:var(--ios-red);
+  border-radius:12px;font-size:15px;font-weight:600;
+  padding:10px 18px;
+}
+.btn-ghost{
+  background:var(--bg3);color:var(--tx1);
+  border-radius:12px;font-size:15px;font-weight:500;
+  padding:10px 18px;
+}
+.btn-icon{
+  width:44px;height:44px;border-radius:50%;
+  background:var(--bg3);font-size:20px;
+  display:flex;align-items:center;justify-content:center;
+  border:none;cursor:pointer;transition:opacity .15s;
+}
+.btn-icon:active{opacity:.7}
+
+/* ═══════════════════════════════════════════════
+   PILL BADGES
+═══════════════════════════════════════════════ */
+.badge{
+  display:inline-flex;align-items:center;
+  padding:3px 10px;border-radius:20px;
+  font-size:12px;font-weight:700;letter-spacing:.3px;
+  text-transform:uppercase;
+}
+.badge-blue{background:rgba(10,132,255,.2);color:#0A84FF}
+.badge-green{background:rgba(48,209,88,.2);color:#30D158}
+.badge-amber{background:rgba(255,159,10,.2);color:#FF9F0A}
+.badge-orange{background:rgba(255,109,0,.2);color:#FF6D00}
+.badge-red{background:rgba(255,69,58,.2);color:#FF453A}
+.badge-purple{background:rgba(191,90,242,.2);color:#BF5AF2}
+.badge-gray{background:rgba(255,255,255,.1);color:var(--tx2)}
+
+/* ═══════════════════════════════════════════════
+   PROGRESS / GAUGES
+═══════════════════════════════════════════════ */
+.progress-track{height:6px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;border-radius:3px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+
+/* ═══════════════════════════════════════════════
+   MODALS / SHEETS
+═══════════════════════════════════════════════ */
+.sheet-backdrop{
+  position:fixed;inset:0;background:rgba(0,0,0,.5);
+  z-index:998;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  animation:fadein .2s ease;
+}
+.sheet{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:430px;
+  background:var(--bg2);border-radius:var(--r-xl) var(--r-xl) 0 0;
+  z-index:999;
+  padding-bottom:env(safe-area-inset-bottom);
+  animation:slideup .3s cubic-bezier(.32,0,.67,0);
+}
+.sheet-handle{
+  width:36px;height:5px;border-radius:3px;
+  background:var(--bg4);margin:10px auto 0;
+}
+.sheet-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 20px 12px;
+  border-bottom:1px solid var(--sep);
+}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes slideup{from{transform:translateX(-50%) translateY(100%)}to{transform:translateX(-50%) translateY(0)}}
+
+/* ═══════════════════════════════════════════════
+   PAGE TRANSITIONS
+═══════════════════════════════════════════════ */
+.page{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  background:var(--bg);
+  transition:transform .35s cubic-bezier(.32,.72,0,1),opacity .35s;
+}
+.page.enter{transform:translateX(100%);opacity:1}
+.page.enter-active{transform:translateX(0);opacity:1}
+.page.exit{transform:translateX(0);opacity:1}
+.page.exit-active{transform:translateX(-30%);opacity:.5}
+.page.back-enter{transform:translateX(-30%);opacity:.5}
+.page.back-enter-active{transform:translateX(0);opacity:1}
+.page.back-exit{transform:translateX(0)}
+.page.back-exit-active{transform:translateX(100%)}
+
+/* ═══════════════════════════════════════════════
+   STOPWATCH DISPLAY
+═══════════════════════════════════════════════ */
+.sw-display{
+  font-family:var(--mono);font-size:72px;font-weight:300;
+  color:var(--tx1);text-align:center;letter-spacing:-3px;
+  line-height:1;
+}
+.sw-ms{font-size:32px;font-weight:300;color:var(--tx2);letter-spacing:-1px}
+
+/* ═══════════════════════════════════════════════
+   RING GAUGE
+═══════════════════════════════════════════════ */
+.ring-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center}
+.ring-label{position:absolute;text-align:center}
+
+/* ═══════════════════════════════════════════════
+   STAT CARDS
+═══════════════════════════════════════════════ */
+.stat-card{
+  background:var(--bg2);border-radius:var(--r-lg);
+  padding:16px;display:flex;flex-direction:column;gap:4px;
+}
+.stat-card-label{font-size:13px;font-weight:500;color:var(--tx2);letter-spacing:-.08px}
+.stat-card-value{font-size:28px;font-weight:700;letter-spacing:-.5px;color:var(--tx1)}
+.stat-card-sub{font-size:12px;color:var(--tx3)}
+
+/* ═══════════════════════════════════════════════
+   COUNTER BUTTON
+═══════════════════════════════════════════════ */
+.counter-btn{
+  width:88px;height:88px;border-radius:50%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;border:none;cursor:pointer;
+  transition:transform .1s,opacity .1s;
+  font-family:'Inter',sans-serif;
+}
+.counter-btn:active{transform:scale(.94)}
+
+/* ═══════════════════════════════════════════════
+   HOME GRID
+═══════════════════════════════════════════════ */
+.app-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:12px;padding:0 16px;
+}
+.app-tile{
+  background:var(--bg2);border-radius:22px;
+  padding:16px;display:flex;flex-direction:column;
+  gap:8px;cursor:pointer;border:none;
+  transition:transform .15s,opacity .15s;
+  min-height:130px;position:relative;overflow:hidden;
+  text-align:left;
+}
+.app-tile:active{transform:scale(.96);opacity:.9}
+.app-tile-icon{font-size:36px;line-height:1}
+.app-tile-name{font-size:15px;font-weight:700;color:var(--tx1);letter-spacing:-.3px;margin-top:auto}
+.app-tile-sub{font-size:12px;color:var(--tx2);letter-spacing:-.1px}
+.app-tile-badge{
+  position:absolute;top:10px;right:10px;
+  min-width:22px;height:22px;border-radius:11px;
+  background:var(--ios-red);color:#fff;
+  font-size:12px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  padding:0 6px;
+}
+.app-tile-dot{
+  position:absolute;top:14px;right:14px;
+  width:10px;height:10px;border-radius:50%;
+}
+
+/* ═══════════════════════════════════════════════
+   SAMPLE LIST
+═══════════════════════════════════════════════ */
+.sample-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 16px;border-bottom:1px solid var(--sep);
+}
+.sample-item:last-child{border-bottom:none}
+.sample-num{
+  width:28px;height:28px;border-radius:14px;
+  background:var(--bg3);display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:600;color:var(--tx2);flex-shrink:0;
+}
+.sample-value{font-family:var(--mono);font-size:17px;font-weight:600;color:var(--tx1);flex:1}
+.sample-tag{font-size:12px;color:var(--tx3)}
+
+/* ═══════════════════════════════════════════════
+   DOWNTIME CATEGORIES
+═══════════════════════════════════════════════ */
+.dt-cat{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--sep);cursor:pointer;
+  background:none;border:none;width:100%;text-align:left;
+  font-family:'Inter',sans-serif;transition:opacity .1s;
+}
+.dt-cat:active{opacity:.7}
+.dt-cat:last-child{border-bottom:none}
+.dt-dot{width:12px;height:12px;border-radius:6px;flex-shrink:0}
+
+/* ═══════════════════════════════════════════════
+   SEGMENTED CONTROL
+═══════════════════════════════════════════════ */
+.seg-ctrl{
+  display:flex;background:var(--bg3);border-radius:9px;padding:2px;gap:2px;
+}
+.seg-btn{
+  flex:1;padding:6px 4px;border-radius:7px;border:none;cursor:pointer;
+  font-family:'Inter',sans-serif;font-size:13px;font-weight:500;
+  color:var(--tx2);background:transparent;transition:all .2s;
+  letter-spacing:-.3px;
+}
+.seg-btn.active{background:var(--bg2);color:var(--tx1);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+
+/* ═══════════════════════════════════════════════
+   MISC
+═══════════════════════════════════════════════ */
+.divider{height:1px;background:var(--sep);margin:0}
+.spacer{flex:1}
+.gap4{gap:4px}.gap8{gap:8px}.gap12{gap:12px}.gap16{gap:16px}
+.flex{display:flex}.flex-col{flex-direction:column}.items-center{align-items:center}.justify-between{justify-content:space-between}.justify-center{justify-content:center}
+.w-full{width:100%}
+.p16{padding:16px}.pb16{padding-bottom:16px}.pt8{padding-top:8px}
+.px16{padding-left:16px;padding-right:16px}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt24{margin-top:24px}
+.mb8{margin-bottom:8px}.mb16{margin-bottom:16px}
+.text-center{text-align:center}
+.color-blue{color:var(--ios-blue)}
+.color-green{color:var(--ios-green)}
+.color-red{color:var(--ios-red)}
+.color-amber{color:var(--ios-orange)}
+.color-2{color:var(--tx2)}
+.color-3{color:var(--tx3)}
+.fw600{font-weight:600}.fw700{font-weight:700}
+.shrink0{flex-shrink:0}
+
+/* dark blur header */
+.header-blur{
+  background:rgba(0,0,0,.72);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--sep);flex-shrink:0;
+}
+
+input[type=range]{
+  -webkit-appearance:none;width:100%;height:4px;border-radius:2px;
+  background:linear-gradient(to right, var(--ios-blue) 0%, var(--bg4) 0%);
+  outline:none;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:22px;height:22px;border-radius:11px;
+  background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4);cursor:pointer;
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+'use strict';
+const {useState,useRef,useEffect,useMemo,useCallback,useReducer}=React;
+const h=React.createElement;
+
+/* ═══════════════════════════════════════════════
+   GLOBAL STATE / STORAGE
+═══════════════════════════════════════════════ */
+const SK='flowops_v1';
+const persist=d=>{try{localStorage.setItem(SK,JSON.stringify(d))}catch{}};
+const hydrate=()=>{try{const d=localStorage.getItem(SK);return d?JSON.parse(d):null}catch{return null}};
+
+const defProject=()=>({
+  id:Date.now(),name:'New Project',
+  customer:'GM',program:'',partName:'',custPartNum:'',intPartNum:'',
+  sdc:864,lcr:4200,apwDays:5,mpwDays:6,
+  hoursDay:21.5,weeksYear:47,daysYear:235,
+  shiftsDay:2,hoursShift:12,schedHrs:20,lunchMin:30,
+  startSDC:'',startMCR:'',
+  stations:[],
+  createdAt:Date.now(),
+});
+const defStation=()=>({
+  id:Date.now()+Math.random(),
+  opId:'',opName:'',shared:'NO',
+  ops:0,machines:1,
+  changeover:0,maintenance:0,allocation:0,
+  ppc:1,ftq:1,
+  // measured fields (come from sub-apps)
+  ctSamples:[],        // array of {value, ts}
+  dtEvents:[],         // array of {category, minutes, ts, note}
+  partsSessions:[],    // array of {good, bad, ts, shift}
+  scrapSessions:[],    // same
+});
+
+/* ─── FORMULAS ─── */
+function calcCT(samples){
+  if(!samples||!samples.length) return 0;
+  const vals=samples.map(s=>s.value).filter(v=>v>0).sort((a,b)=>a-b);
+  if(!vals.length) return 0;
+  // Use mode if repeated values, else median
+  const freq={};let maxF=0,mode=vals[0];
+  vals.forEach(v=>{freq[v]=(freq[v]||0)+1;if(freq[v]>maxF){maxF=freq[v];mode=v;}});
+  return maxF>1?mode:+(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1);
+}
+function calcDT(events){
+  return +(events||[]).reduce((s,e)=>s+Number(e.minutes),0).toFixed(1);
+}
+function calcScrap(sessions){
+  let total=0,bad=0;
+  (sessions||[]).forEach(s=>{total+=s.good+s.bad;bad+=s.bad;});
+  return total>0?+(bad/total*100).toFixed(2):0;
+}
+function calcDemCap(sessions){
+  if(!sessions||!sessions.length) return 0;
+  const vals=sessions.map(s=>s.good+s.bad).filter(v=>v>0).sort((a,b)=>a-b);
+  if(!vals.length) return 0;
+  // mode of last 4 sessions
+  const last4=vals.slice(-4);
+  const freq={};let maxF=0,mode=last4[0];
+  last4.forEach(v=>{freq[v]=(freq[v]||0)+1;if(freq[v]>maxF){maxF=freq[v];mode=v;}});
+  return mode;
+}
+function calcStation(st,g){
+  const ct=calcCT(st.ctSamples);
+  const dtMin=calcDT(st.dtEvents);
+  const scrap=calcScrap(st.scrapSessions||st.partsSessions);
+  const demCap=calcDemCap(st.partsSessions);
+  const gross=g.shiftsDay*g.hoursShift*st.machines*60;
+  const lunch=g.lunchMin*st.machines;
+  const net=Math.max(0,gross-lunch-+st.changeover-+st.maintenance-+st.allocation-dtMin);
+  const cap=(net>0&&ct>0)?Math.floor(net*st.ppc*(1-scrap/100)/(ct/60)*st.ftq):0;
+  const takt=(g.sdc>0&&st.ppc>0)?g.hoursDay*3600/g.sdc*st.ppc:0;
+  const req=g.sdc||0;
+  const util=(req>0&&cap>0)?req/cap:0;
+  const risk=util===0?'none':util<.8?'low':util<=.9?'medium':util<=1?'high':'failed';
+  return {ct,dtMin,scrap,demCap,gross,net,cap,takt,req,util,risk};
+}
+
+const RISK_COLOR={none:'#636366',low:'#30D158',medium:'#FF9F0A',high:'#FF6D00',failed:'#FF453A'};
+const RISK_LABEL={none:'—',low:'LOW',medium:'MED',high:'HIGH',failed:'FAIL'};
+const RISK_BADGE={none:'badge-gray',low:'badge-green',medium:'badge-amber',high:'badge-orange',failed:'badge-red'};
+
+/* ═══════════════════════════════════════════════
+   DT CATEGORIES
+═══════════════════════════════════════════════ */
+const DT_CATS=[
+  {id:'breakdown',label:'Breakdown',color:'#FF453A',icon:'⚡'},
+  {id:'setup',label:'Setup / Changeover',color:'#FF9F0A',icon:'🔧'},
+  {id:'material',label:'Material Shortage',color:'#FFD60A',icon:'📦'},
+  {id:'quality',label:'Quality Issue',color:'#BF5AF2',icon:'🔍'},
+  {id:'operator',label:'No Operator',color:'#0A84FF',icon:'👤'},
+  {id:'planned',label:'Planned Stop',color:'#30D158',icon:'📋'},
+  {id:'other',label:'Other',color:'#636366',icon:'•'},
+];
+
+/* ═══════════════════════════════════════════════
+   REUSABLE COMPONENTS
+═══════════════════════════════════════════════ */
+function NavBar({title,left,right,large,subtitle}){
+  return h('div',{className:'header-blur'},
+    h('div',{className:'navbar'},
+      h('div',{style:{minWidth:80}},left||null),
+      h('div',{style:{textAlign:'center',flex:1}},
+        h('div',{className:'navbar-title'},title),
+        subtitle&&h('div',{style:{fontSize:11,color:'var(--tx2)',marginTop:1}},subtitle)
+      ),
+      h('div',{style:{minWidth:80,display:'flex',justifyContent:'flex-end'}},right||null)
+    )
+  );
+}
+
+function StatCard({label,value,sub,color,accent}){
+  return h('div',{className:'stat-card',style:accent?{background:`linear-gradient(135deg,${accent}22,var(--bg2))`}:{}},
+    h('div',{className:'stat-card-label'},label),
+    h('div',{className:'stat-card-value',style:{color:color||'var(--tx1)'}},value),
+    sub&&h('div',{className:'stat-card-sub'},sub)
+  );
+}
+
+function RingGauge({value,max,size,color,label,sublabel,strokeWidth=8}){
+  const r=(size-strokeWidth*2)/2;
+  const circ=2*Math.PI*r;
+  const pct=Math.min(1,value/max);
+  const dash=circ*pct;
+  return h('div',{className:'ring-wrap',style:{width:size,height:size}},
+    h('svg',{width:size,height:size,style:{transform:'rotate(-90deg)'}},
+      h('circle',{cx:size/2,cy:size/2,r,stroke:'var(--bg4)',strokeWidth,fill:'none'}),
+      h('circle',{cx:size/2,cy:size/2,r,stroke:color,strokeWidth,fill:'none',
+        strokeDasharray:`${dash} ${circ}`,strokeLinecap:'round',
+        style:{transition:'stroke-dasharray .6s cubic-bezier(.4,0,.2,1)'}})
+    ),
+    h('div',{className:'ring-label'},
+      h('div',{style:{fontSize:size>100?24:16,fontWeight:700,color,letterSpacing:'-1px'}},label),
+      sublabel&&h('div',{style:{fontSize:10,color:'var(--tx3)',marginTop:2}},sublabel)
+    )
+  );
+}
+
+function SegControl({options,value,onChange}){
+  return h('div',{className:'seg-ctrl'},
+    options.map(o=>h('button',{key:o.value,className:'seg-btn '+(value===o.value?'active':''),onClick:()=>onChange(o.value)},o.label))
+  );
+}
+
+/* ═══════════════════════════════════════════════
+   SUB-APP: CYCLE TIME RECORDER
+═══════════════════════════════════════════════ */
+function AppCycleTime({station,onSave,onBack}){
+  const [samples,setSamples]=useState(station.ctSamples||[]);
+  const [running,setRunning]=useState(false);
+  const [elapsed,setElapsed]=useState(0);
+  const [startT,setStartT]=useState(null);
+  const [lapT,setLapT]=useState(null);
+  const [view,setView]=useState('timer'); // timer | samples | stats
+  const raf=useRef(null);
+
+  useEffect(()=>{
+    if(running){
+      const tick=()=>{setElapsed(Date.now()-startT);raf.current=requestAnimationFrame(tick)};
+      raf.current=requestAnimationFrame(tick);
+    }else cancelAnimationFrame(raf.current);
+    return ()=>cancelAnimationFrame(raf.current);
+  },[running,startT]);
+
+  const start=()=>{const now=Date.now();setStartT(now);setLapT(now);setElapsed(0);setRunning(true)};
+  const lap=()=>{
+    if(!running) return;
+    const now=Date.now();
+    const cycleMs=now-lapT;
+    const secs=+(cycleMs/1000).toFixed(2);
+    setSamples(s=>[...s,{value:secs,ts:Date.now()}]);
+    setLapT(now);
+  };
+  const stop=()=>{setRunning(false);setElapsed(0)};
+  const reset=()=>{stop();setSamples([])};
+  const removeSample=idx=>setSamples(s=>s.filter((_,i)=>i!==idx));
+
+  const fmtMs=ms=>{
+    const s=Math.floor(ms/1000);const cs=Math.floor((ms%1000)/10);
+    return `${String(s).padStart(2,'0')}.${String(cs).padStart(2,'0')}`;
+  };
+
+  // Stats
+  const vals=samples.map(s=>s.value).filter(v=>v>0);
+  const avg=vals.length?+(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2):0;
+  const min=vals.length?Math.min(...vals):0;
+  const max=vals.length?Math.max(...vals):0;
+  const stddev=vals.length>1?+(Math.sqrt(vals.reduce((s,v)=>{const d=v-avg;return s+d*d},0)/(vals.length-1))).toFixed(2):0;
+  const ctMode=calcCT(samples);
+  const cpk=stddev>0&&avg>0?(Math.min(avg-min,max-avg)/(3*stddev)).toFixed(2):'—';
+
+  const handleSave=()=>{onSave({...station,ctSamples:samples})};
+
+  return h('div',{className:'page',style:{background:'var(--bg)'}},
+    h(NavBar,{
+      title:'Cycle Time',subtitle:station.opName||station.opId,
+      left:h('button',{className:'navbar-btn',onClick:onBack},'‹ Back'),
+      right:h('button',{className:'navbar-btn',style:{fontWeight:600},onClick:handleSave},'Save'),
+    }),
+
+    /* Seg control */
+    h('div',{style:{padding:'12px 16px',background:'var(--bg1)',borderBottom:'1px solid var(--sep)'}},
+      h(SegControl,{
+        options:[{value:'timer',label:'Stopwatch'},{value:'samples',label:`Samples (${samples.length})`},{value:'stats',label:'Analysis'}],
+        value:view,onChange:setView,
+      })
+    ),
+
+    h('div',{className:'scroll',style:{flex:1}},
+
+      /* ── TIMER VIEW ── */
+      view==='timer'&&h('div',{style:{padding:'32px 16px 24px',display:'flex',flexDirection:'column',alignItems:'center',gap:32}},
+        /* Big display */
+        h('div',{style:{display:'flex',alignItems:'baseline',gap:4}},
+          h('div',{className:'sw-display'},fmtMs(elapsed).split('.')[0]),
+          h('div',{className:'sw-ms',style:{fontFamily:'var(--mono)'}},'.'+fmtMs(elapsed).split('.')[1])
+        ),
+
+        /* Lap counter */
+        samples.length>0&&h('div',{style:{display:'flex',gap:8,flexWrap:'wrap',justifyContent:'center',maxWidth:300}},
+          samples.slice(-6).map((s,i)=>h('div',{key:i,style:{
+            background:'var(--bg2)',borderRadius:10,padding:'6px 12px',
+            fontFamily:'var(--mono)',fontSize:14,color:i===samples.length-1?'var(--ios-blue)':'var(--tx2)'
+          }},s.value+'s'))
+        ),
+
+        /* Controls */
+        h('div',{style:{display:'flex',gap:20,alignItems:'center'}},
+          // Left btn
+          h('button',{className:'btn-icon',style:{width:72,height:72,borderRadius:36,fontSize:24,background:'var(--bg3)'},
+            onClick:running?lap:reset},
+            running?'⏱':'↺'
+          ),
+          // Center btn
+          h('button',{
+            className:'btn-icon',
+            style:{width:88,height:88,borderRadius:44,fontSize:30,
+              background:running?'var(--ios-red)':'var(--ios-green)'},
+            onClick:running?stop:start},
+            running?'■':'▶'
+          ),
+          // Right btn
+          h('button',{className:'btn-icon',style:{width:72,height:72,borderRadius:36,fontSize:22,background:'var(--bg3)',opacity:running?1:.4},
+            onClick:lap,disabled:!running},
+            '+ Lap'
+          )
+        ),
+
+        /* Quick entry */
+        h('div',{style:{width:'100%'}},
+          h('div',{style:{fontFamily:'var(--mono)',fontSize:12,color:'var(--tx3)',textAlign:'center',marginBottom:8}},'— or enter manually —'),
+          h('div',{style:{background:'var(--bg2)',borderRadius:14,padding:'12px 16px',display:'flex',gap:10,alignItems:'center'}},
+            h('input',{
+              type:'number',placeholder:'0.00',step:.01,min:0,
+              style:{flex:1,fontFamily:'var(--mono)',fontSize:24,fontWeight:600,color:'var(--tx1)',background:'transparent',border:'none',outline:'none'},
+              id:'manual-ct',inputMode:'decimal',
+            }),
+            h('div',{style:{color:'var(--tx3)',fontSize:15}},'sec'),
+            h('button',{
+              className:'btn-filled',style:{background:'var(--ios-blue)',color:'#fff',borderRadius:10,flexShrink:0},
+              onClick:()=>{
+                const inp=document.getElementById('manual-ct');
+                const v=parseFloat(inp.value);
+                if(v>0){setSamples(s=>[...s,{value:v,ts:Date.now()}]);inp.value=''}
+              }
+            },'Add')
+          )
+        ),
+
+        /* Running stat */
+        samples.length>0&&h('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:8,width:'100%'}},
+          h(StatCard,{label:'Samples',value:String(samples.length)}),
+          h(StatCard,{label:'Last CT',value:samples[samples.length-1].value+'s',color:'var(--ios-blue)'}),
+          h(StatCard,{label:'Average',value:avg+'s',color:'var(--ios-green)'})
+        )
+      ),
+
+      /* ── SAMPLES VIEW ── */
+      view==='samples'&&h('div',{style:{paddingBottom:32}},
+        samples.length===0
+          ?h('div',{style:{padding:48,textAlign:'center',color:'var(--tx3)'}},
+            h('div',{style:{fontSize:48,marginBottom:12}},'⏱'),
+            h('p',{className:'t-subhead'},'No samples yet'),
+            h('p',{style:{fontSize:13,color:'var(--tx3)',marginTop:4}},'Use the stopwatch to capture cycle times')
+          )
+          :h('div',null,
+            h('div',{style:{padding:'12px 16px',display:'flex',justifyContent:'space-between',alignItems:'center'}},
+              h('div',{className:'t-footnote color-2'},samples.length+' samples captured'),
+              h('button',{className:'t-footnote',style:{color:'var(--ios-red)',background:'none',border:'none',cursor:'pointer'},onClick:reset},'Clear All')
+            ),
+            h('div',{className:'group',style:{margin:'0 16px'}},
+              samples.map((s,i)=>h('div',{key:i,className:'sample-item'},
+                h('div',{className:'sample-num'},i+1),
+                h('div',{className:'sample-value'},s.value+'s'),
+                h('div',{className:'sample-tag'},new Date(s.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'})),
+                h('button',{style:{background:'none',border:'none',cursor:'pointer',color:'var(--ios-red)',fontSize:18,padding:'0 4px'},onClick:()=>removeSample(i)},'×')
+              ))
+            )
+          )
+      ),
+
+      /* ── STATS VIEW ── */
+      view==='stats'&&h('div',{style:{padding:'16px',paddingBottom:32}},
+        vals.length===0
+          ?h('div',{style:{padding:48,textAlign:'center',color:'var(--tx3)'}},
+            h('div',{style:{fontSize:48,marginBottom:12}},'📊'),
+            h('p',{className:'t-subhead'},'No data yet'),
+          )
+          :h('div',{style:{display:'flex',flexDirection:'column',gap:12}},
+            /* Primary metric */
+            h('div',{style:{background:'linear-gradient(135deg,rgba(10,132,255,.15),var(--bg2))',borderRadius:20,padding:20,textAlign:'center'}},
+              h('div',{style:{fontSize:12,color:'var(--tx2)',letterSpacing:1,textTransform:'uppercase',marginBottom:8}},'Representative Cycle Time'),
+              h('div',{style:{fontFamily:'var(--mono)',fontSize:56,fontWeight:700,color:'var(--ios-blue)',letterSpacing:-2}},ctMode+'s'),
+              h('div',{style:{fontSize:12,color:'var(--tx3)',marginTop:4}},'Mode / Median of '+samples.length+' samples')
+            ),
+            /* Stats grid */
+            h('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}},
+              h(StatCard,{label:'Average',value:avg+'s',color:'var(--ios-green)'}),
+              h(StatCard,{label:'Std Dev',value:stddev+'s',color:'var(--ios-orange)'}),
+              h(StatCard,{label:'Min',value:min+'s',color:'var(--ios-teal)'}),
+              h(StatCard,{label:'Max',value:max+'s',color:'var(--ios-red)'}),
+              h(StatCard,{label:'Cpk',value:cpk,sub:'Process capability'}),
+              h(StatCard,{label:'Range',value:+(max-min).toFixed(2)+'s',sub:'Max - Min'}),
+            ),
+            /* Histogram bar */
+            vals.length>2&&h('div',{style:{background:'var(--bg2)',borderRadius:16,padding:16}},
+              h('div',{style:{fontSize:12,color:'var(--tx2)',marginBottom:10,letterSpacing:.5,textTransform:'uppercase',fontWeight:600}},'Distribution'),
+              h('div',{style:{display:'flex',alignItems:'flex-end',gap:3,height:60}},
+                (() => {
+                  const bins=8;const range=max-min||1;
+                  const binSize=range/bins;
+                  const counts=Array(bins).fill(0);
+                  vals.forEach(v=>{const b=Math.min(bins-1,Math.floor((v-min)/binSize));counts[b]++});
+                  const maxC=Math.max(...counts)||1;
+                  return counts.map((c,i)=>h('div',{key:i,style:{
+                    flex:1,background:`rgba(10,132,255,${.3+.7*c/maxC})`,
+                    height:`${Math.max(4,c/maxC*100)}%`,borderRadius:'3px 3px 0 0',
+                  }}));
+                })()
+              ),
+              h('div',{style:{display:'flex',justifyContent:'space-between',marginTop:4}},
+                h('span',{style:{fontSize:10,color:'var(--tx3)'}},min+'s'),
+                h('span',{style:{fontSize:10,color:'var(--tx3)'}},max+'s')
+              )
+            )
+          )
+      )
+    )
+  );
+}
+
+/* ═══════════════════════════════════════════════
+   SUB-APP: DOWNTIME TRACKER
+═══════════════════════════════════════════════ */
+function AppDowntime({station,onSave,onBack}){
+  const [events,setEvents]=useState(station.dtEvents||[]);
+  const [running,setRunning]=useState(false);
+  const [startT,setStartT]=useState(null);
+  const [elapsed,setElapsed]=useState(0);
+  const [selCat,setSelCat]=useState(null);
+  const [note,setNote]=useState('');
+  const [view,setView]=useState('tracker');
+  const raf=useRef(null);
+
+  useEffect(()=>{
+    if(running){const tick=()=>{setElapsed(Date.now()-startT);raf.current=requestAnimationFrame(tick)};raf.current=requestAnimationFrame(tick)}
+    else cancelAnimationFrame(raf.current);
+    return ()=>cancelAnimationFrame(raf.current);
+  },[running,startT]);
+
+  const startDT=cat=>{setSelCat(cat);setStartT(Date.now());setElapsed(0);setRunning(true)};
+  const stopDT=()=>{
+    if(!running||!selCat)return;
+    const mins=+(elapsed/60000).toFixed(2);
+    setEvents(ev=>[...ev,{category:selCat.id,label:selCat.label,color:selCat.color,icon:selCat.icon,minutes:mins,ts:Date.now(),note}]);
+    setRunning(false);setSelCat(null);setElapsed(0);setNote('');
+  };
+  const cancelDT=()=>{setRunning(false);setSelCat(null);setElapsed(0)};
+  const addManual=(catId,mins,n)=>{
+    const cat=DT_CATS.find(c=>c.id===catId);
+    if(!cat||mins<=0)return;
+    setEvents(ev=>[...ev,{category:catId,label:cat.label,color:cat.color,icon:cat.icon,minutes:+mins,ts:Date.now(),note:n}]);
+  };
+  const removeEvent=i=>setEvents(ev=>ev.filter((_,j)=>j!==i));
+  const totalDT=calcDT(events);
+
+  const fmtMs=ms=>{
+    const m=Math.floor(ms/60000);const s=Math.floor((ms%60000)/1000);
+    return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  };
+
+  // By category totals
+  const bycat={};
+  events.forEach(e=>{bycat[e.category]=(bycat[e.category]||0)+e.minutes});
+
+  const handleSave=()=>onSave({...station,dtEvents:events});
+
+  return h('div',{className:'page',style:{background:'var(--bg)'}},
+    h(NavBar,{
+      title:'Downtime',subtitle:station.opName||station.opId,
+      left:h('button',{className:'navbar-btn',onClick:onBack},'‹ Back'),
+      right:h('button',{className:'navbar-btn',style:{fontWeight:600},onClick:handleSave},'Save'),
+    }),
+
+    h('div',{style:{padding:'12px 16px',background:'var(--bg1)',borderBottom:'1px solid var(--sep)'}},
+      h(SegControl,{
+        options:[{value:'tracker',label:'Tracker'},{value:'events',label:`Log (${events.length})`},{value:'summary',label:'Summary'}],
+        value:view,onChange:setView,
+      })
+    ),
+
+    h('div',{className:'scroll',style:{flex:1}},
+
+      /* ── TRACKER VIEW ── */
+      view==='tracker'&&h('div',{style:{padding:'24px 16px',paddingBottom:32}},
+
+        /* Running DT indicator */
+        running&&h('div',{style:{
+          background:'linear-gradient(135deg,rgba(255,69,58,.2),rgba(255,69,58,.05))',
+          border:'1px solid rgba(255,69,58,.3)',borderRadius:20,
+          padding:20,marginBottom:20,textAlign:'center'
+        }},
+          h('div',{style:{fontSize:12,color:'var(--ios-red)',letterSpacing:1,textTransform:'uppercase',marginBottom:8}},'⏺ RECORDING DOWNTIME'),
+          h('div',{style:{display:'flex',alignItems:'center',justifyContent:'center',gap:12,marginBottom:8}},
+            h('div',{style:{fontSize:32,lineHeight:1}},selCat.icon),
+            h('div',{style:{fontFamily:'var(--mono)',fontSize:48,fontWeight:300,color:'var(--ios-red)',letterSpacing:-2}},fmtMs(elapsed))
+          ),
+          h('div',{style:{fontSize:15,color:'var(--tx2)',marginBottom:16}},selCat.label),
+          h('input',{
+            type:'text',placeholder:'Note (optional)...',value:note,
+            onChange:ev=>setNote(ev.target.value),
+            style:{width:'100%',background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.1)',borderRadius:10,padding:'10px 14px',color:'var(--tx1)',fontSize:15,marginBottom:12},
+          }),
+          h('div',{style:{display:'flex',gap:10}},
+            h('button',{className:'btn',style:{flex:1,background:'rgba(255,255,255,.1)',color:'var(--tx2)',borderRadius:12,padding:12,fontSize:15,fontWeight:500},onClick:cancelDT},'Cancel'),
+            h('button',{className:'btn',style:{flex:1,background:'var(--ios-red)',color:'#fff',borderRadius:12,padding:12,fontSize:15,fontWeight:600},onClick:stopDT},'Stop & Log')
+          )
+        ),
+
+        /* Total */
+        !running&&h('div',{style:{
+          background:'var(--bg2)',borderRadius:20,padding:20,marginBottom:20,
+          display:'flex',alignItems:'center',justifyContent:'space-between'
+        }},
+          h('div',null,
+            h('div',{style:{fontSize:12,color:'var(--tx2)',textTransform:'uppercase',letterSpacing:.5,marginBottom:4}},'Total Downtime'),
+            h('div',{style:{fontFamily:'var(--mono)',fontSize:36,fontWeight:700,color:totalDT>0?'var(--ios-orange)':'var(--tx3)'}},totalDT+' min')
+          ),
+          h('div',{style:{fontSize:36}},totalDT>0?'🔴':'✅')
+        ),
+
+        /* Category buttons */
+        !running&&h('div',null,
+          h('div',{style:{fontSize:12,color:'var(--tx3)',textTransform:'uppercase',letterSpacing:.5,marginBottom:10,fontWeight:600}},'Start Downtime Event'),
+          h('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}},
+            DT_CATS.map(cat=>h('button',{key:cat.id,
+              onClick:()=>startDT(cat),
+              style:{
+                background:`${cat.color}20`,border:`1px solid ${cat.color}40`,
+                borderRadius:14,padding:'14px 12px',
+                display:'flex',flexDirection:'column',gap:6,
+                cursor:'pointer',transition:'transform .1s',textAlign:'left',
+              },
+              onTouchStart:ev=>ev.currentTarget.style.transform='scale(.96)',
+              onTouchEnd:ev=>ev.currentTarget.style.transform='',
+            },
+              h('div',{style:{fontSize:24,lineHeight:1}},cat.icon),
+              h('div',{style:{fontSize:14,fontWeight:600,color:cat.color}},cat.label)
+            ))
+          )
+        ),
+
+        /* Manual entry */
+        !running&&h('div',{style:{marginTop:20}},
+          h('div',{style:{fontSize:12,color:'var(--tx3)',textTransform:'uppercase',letterSpacing:.5,marginBottom:10,fontWeight:600}},'Manual Entry'),
+          h(ManualDTForm,{onAdd:addManual})
+        )
+      ),
+
+      /* ── EVENTS VIEW ── */
+      view==='events'&&h('div',{style:{paddingBottom:32}},
+        events.length===0
+          ?h('div',{style:{padding:48,textAlign:'center',color:'var(--tx3)'}},
+            h('div',{style:{fontSize:48,marginBottom:12}},'✅'),
+            h('p',{className:'t-subhead'},'No downtime events'),
+          )
+          :h('div',null,
+            h('div',{style:{padding:'12px 16px 4px',display:'flex',justifyContent:'space-between'}},
+              h('span',{style:{fontSize:13,color:'var(--tx2)'}},events.length+' events · '+totalDT+' min total'),
+              h('button',{style:{color:'var(--ios-red)',background:'none',border:'none',cursor:'pointer',fontSize:13},onClick:()=>setEvents([])},'Clear')
+            ),
+            h('div',{className:'group',style:{margin:'8px 16px'}},
+              events.map((ev,i)=>h('div',{key:i,style:{display:'flex',alignItems:'center',gap:10,padding:'12px 16px',borderBottom:'1px solid var(--sep)'}},
+                h('div',{style:{width:36,height:36,borderRadius:10,background:`${ev.color}25`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:18}},ev.icon),
+                h('div',{style:{flex:1}},
+                  h('div',{style:{fontSize:15,fontWeight:500,color:ev.color}},ev.label),
+                  ev.note&&h('div',{style:{fontSize:12,color:'var(--tx3)',marginTop:1}},ev.note),
+                  h('div',{style:{fontSize:11,color:'var(--tx3)',marginTop:2}},new Date(ev.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))
+                ),
+                h('div',{style:{fontFamily:'var(--mono)',fontSize:15,fontWeight:600,color:ev.color}},ev.minutes+'m'),
+                h('button',{style:{background:'none',border:'none',cursor:'pointer',color:'var(--tx3)',fontSize:18,padding:'0 4px'},onClick:()=>removeEvent(i)},'×')
+              ))
+            )
+          )
+      ),
+
+      /* ── SUMMARY VIEW ── */
+      view==='summary'&&h('div',{style:{padding:16,paddingBottom:32}},
+        h('div',{style:{background:'linear-gradient(135deg,rgba(255,159,10,.15),var(--bg2))',borderRadius:20,padding:20,textAlign:'center',marginBottom:16}},
+          h('div',{style:{fontSize:12,color:'var(--tx2)',textTransform:'uppercase',letterSpacing:.5,marginBottom:8}},'Total Unplanned Downtime'),
+          h('div',{style:{fontFamily:'var(--mono)',fontSize:52,fontWeight:700,color:'var(--ios-orange)',letterSpacing:-2}},totalDT),
+          h('div',{style:{fontSize:15,color:'var(--tx3)'}},events.length+' events recorded · min/day')
+        ),
+        h('div',{className:'group'},
+          DT_CATS.map(cat=>{
+            const mins=bycat[cat.id]||0;
+            const pct=totalDT>0?+(mins/totalDT*100).toFixed(1):0;
+            if(!mins&&!bycat[cat.id]) return null;
+            return h('div',{key:cat.id,style:{padding:'12px 16px',borderBottom:'1px solid var(--sep)'}},
+              h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:6}},
+                h('div',{style:{display:'flex',alignItems:'center',gap:8}},
+                  h('div',{style:{fontSize:16}},cat.icon),
+                  h('div',{style:{fontSize:15,color:cat.color,fontWeight:500}},cat.label)
+                ),
+                h('div',{style:{fontFamily:'var(--mono)',fontSize:14,color:cat.color}},mins.toFixed(1)+'m')
+              ),
+              h('div',{className:'progress-track'},
+                h('div',{className:'progress-fill',style:{width:`${pct}%`,background:cat.color}})
+              ),
+              h('div',{style:{fontSize:11,color:'var(--tx3)',marginTop:3}},pct+'% of total')
+            );
+          }).filter(Boolean)
+        )
+      )
+    )
+  );
+}
+
+function ManualDTForm({onAdd}){
+  const [cat,setCat]=useState('breakdown');
+  const [mins,setMins]=useState('');
+  const [note,setNote]=useState('');
+  return h('div',{style:{background:'var(--bg2)',borderRadius:14,overflow:'hidden'}},
+    h('div',{className:'input-row'},
+      h('div',{className:'input-label'},'Category'),
+      h('select',{value:cat,onChange:e=>setCat(e.target.value),style:{textAlign:'right',color:'var(--tx2)',fontSize:15}},
+        DT_CATS.map(c=>h('option',{key:c.id,value:c.id},c.icon+' '+c.label))
+      )
+    ),
+    h('div',{className:'input-row'},
+      h('div',{className:'input-label'},'Duration'),
+      h('input',{type:'number',value:mins,onChange:e=>setMins(e.target.value),
+        placeholder:'0',min:0,step:.5,inputMode:'decimal',
+        className:'input-field'}),
+      h('div',{className:'input-unit'},'min')
+    ),
+    h('div',{className:'input-row'},
+      h('div',{className:'input-label'},'Note'),
+      h('input',{type:'text',value:note,onChange:e=>setNote(e.target.value),
+        placeholder:'Optional',className:'input-field'})
+    ),
+    h('div',{style:{padding:'12px 16px'}},
+      h('button',{
+        className:'btn-primary',
+        onClick:()=>{if(mins>0){onAdd(cat,parseFloat(mins),note);setMins('');setNote('')}},
+      },'Add Downtime Event')
+    )
+  );
+}
+
+/* ═══════════════════════════════════════════════
+   SUB-APP: PARTS COUNTER
+═══════════════════════════════════════════════ */
+function AppPartsCounter({station,onSave,onBack}){
+  const [sessions,setSessions]=useState(station.partsSessions||[]);
+  const [good,setGood]=useState(0);
+  const [bad,setBad]=useState(0);
+  const [shift,setShift]=useState('Day');
+  const [view,setView]=useState('counter');
+
+  const totalGood=sessions.reduce((s,x)=>s+x.good,0)+good;
+  const totalBad=sessions.reduce((s,x)=>s+x.bad,0)+bad;
+  const total=totalGood+totalBad;
+  const ftq=total>0?+(totalGood/total*100).toFixed(1):0;
+  const scrap=total>0?+(totalBad/total*100).toFixed(2):0;
+
+  const commitSession=()=>{
+    if(good+bad===0)return;
+    setSessions(s=>[...s,{good,bad,ts:Date.now(),shift}]);
+    setGood(0);setBad(0);
+  };
+
+  const handleSave=()=>onSave({...station,partsSessions:sessions,scrapSessions:sessions});
+
+  return h('div',{className:'page',style:{background:'var(--bg)'}},
+    h(NavBar,{
+      title:'Parts Counter',subtitle:station.opName||station.opId,
+      left:h('button',{className:'navbar-btn',onClick:onBack},'‹ Back'),
+      right:h('button',{className:'navbar-btn',style:{fontWeight:600},onClick:handleSave},'Save'),
+    }),
+
+    h('div',{style:{padding:'12px 16px',background:'var(--bg1)',borderBottom:'1px solid var(--sep)'}},
+      h(SegControl,{
+        options:[{value:'counter',label:'Counter'},{value:'sessions',label:`Sessions (${sessions.length})`},{value:'analysis',label:'Analysis'}],
+        value:view,onChange:setView,
+      })
+    ),
+
+    h('div',{className:'scroll',style:{flex:1}},
+
+      /* ── COUNTER VIEW ── */
+      view==='counter'&&h('div',{style:{padding:'20px 16px',display:'flex',flexDirection:'column',gap:16}},
+
+        /* Shift selector */
+        h(SegControl,{options:[{value:'Day',label:'Day Shift'},{value:'Night',label:'Night Shift'},{value:'Mix',label:'Mixed'}],value:shift,onChange:setShift}),
+
+        /* Big counters */
+        h('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}},
+          /* Good */
+          h('div',{style:{background:'rgba(48,209,88,.1)',border:'1px solid rgba(48,209,88,.25)',borderRadius:22,padding:20,textAlign:'center'}},
+            h('div',{style:{fontSize:12,color:'var(--ios-green)',textTransform:'uppercase',letterSpacing:.5,fontWeight:600,marginBottom:8}},'✓ Good'),
+            h('div',{style:{fontFamily:'var(--mono)',fontSize:56,fontWeight:700,color:'var(--ios-green)',letterSpacing:-2}},good),
+            h('div',{style:{display:'flex',gap:8,justifyContent:'center',marginTop:12}},
+              h('button',{className:'btn',style:{background:'rgba(48,209,88,.2)',color:'var(--ios-green)',borderRadius:12,padding:'10px 16px',fontSize:20,fontWeight:700},onClick:()=>setGood(g=>g+1)},'+1'),
+              h('button',{className:'btn',style:{background:'rgba(255,255,255,.05)',color:'var(--tx3)',borderRadius:12,padding:'10px 16px',fontSize:16},onClick:()=>setGood(g=>Math.max(0,g-1))},'−')
+            )
+          ),
+          /* Bad */
+          h('div',{style:{background:'rgba(255,69,58,.1)',border:'1px solid rgba(255,69,58,.25)',borderRadius:22,padding:20,textAlign:'center'}},
+            h('div',{style:{fontSize:12,color:'var(--ios-red)',textTransform:'uppercase',letterSpacing:.5,fontWeight:600,marginBottom:8}},'✗ Scrap'),
+            h('div',{style:{fontFamily:'var(--mono)',fontSize:56,fontWeight:700,color:'var(--ios-red)',letterSpacing:-2}},bad),
+            h('div',{style:{display:'flex',gap:8,justifyContent:'center',marginTop:12}},
+              h('button',{className:'btn',style:{background:'rgba(255,69,58,.2)',color:'var(--ios-red)',borderRadius:12,padding:'10px 16px',fontSize:20,fontWeight:700},onClick:()=>setBad(b=>b+1)},'+1'),
+              h('button',{className:'btn',style:{background:'rgba(255,255,255,.05)',color:'var(--tx3)',borderRadius:12,padding:'10px 16px',fontSize:16},onClick:()=>setBad(b=>Math.max(0,b-1))},'−')
+            )
+          )
+        ),
+
+        /* Live stats */
+        h('div',{style:{background:'var(--bg2)',borderRadius:16,padding:16}},
+          h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:10}},
+            h('div',{style:{fontSize:13,color:'var(--tx2)'}},'Current Session'),
+            h('div',{style:{fontFamily:'var(--mono)',fontSize:13,color:'var(--tx2)'}},good+bad+' total')
+          ),
+          h('div',{className:'progress-track',style:{marginBottom:6}},
+            h('div',{className:'progress-fill',style:{width:`${total>0?totalGood/total*100:0}%`,background:'var(--ios-green)'}})
+          ),
+          h('div',{style:{display:'flex',justifyContent:'space-between'}},
+            h('div',{style:{fontSize:12,color:'var(--ios-green)'}},'FTQ: '+(good+bad>0?+(good/(good+bad)*100).toFixed(1):'—')+'%'),
+            h('div',{style:{fontSize:12,color:'var(--ios-red)'}},'Scrap: '+(good+bad>0?+(bad/(good+bad)*100).toFixed(2):0)+'%')
+          )
+        ),
+
+        /* Commit */
+        h('button',{
+          className:'btn-primary',
+          style:{opacity:good+bad>0?1:.5},
+          onClick:commitSession,
+        },'✓ End Session — Log '+( good+bad)+' parts'),
+
+        h('button',{className:'btn-ghost',style:{width:'100%'},onClick:()=>{setGood(0);setBad(0)}},'Reset Current Session'),
+      ),
+
+      /* ── SESSIONS VIEW ── */
+      view==='sessions'&&h('div',{style:{paddingBottom:32}},
+        sessions.length===0
+          ?h('div',{style:{padding:48,textAlign:'center',color:'var(--tx3)'}},h('div',{style:{fontSize:48,marginBottom:12}},'📦'),h('p',{className:'t-subhead'},'No sessions yet'))
+          :h('div',null,
+            h('div',{style:{padding:'12px 16px'}},
+              h('span',{style:{fontSize:13,color:'var(--tx2)'}},sessions.length+' sessions · '+sessions.reduce((s,x)=>s+x.good+x.bad,0)+' total parts')
+            ),
+            h('div',{className:'group',style:{margin:'0 16px'}},
+              sessions.map((s,i)=>h('div',{key:i,style:{padding:'12px 16px',borderBottom:'1px solid var(--sep)',display:'flex',gap:10,alignItems:'center'}},
+                h('div',{style:{width:36,height:36,borderRadius:10,background:'var(--bg3)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:600,color:'var(--tx2)'}},'S'+(i+1)),
+                h('div',{style:{flex:1}},
+                  h('div',{style:{display:'flex',gap:8}},
+                    h('span',{style:{fontSize:14,color:'var(--ios-green)',fontWeight:600}},s.good+' ✓'),
+                    h('span',{style:{fontSize:14,color:'var(--ios-red)',fontWeight:600}},s.bad+' ✗')
+                  ),
+                  h('div',{style:{fontSize:11,color:'var(--tx3)',marginTop:2}},s.shift+' · '+new Date(s.ts).toLocaleDateString())
+                ),
+                h('div',{style:{fontFamily:'var(--mono)',fontSize:14,fontWeight:600,color:s.good/(s.good+s.bad)>=.99?'var(--ios-green)':'var(--ios-orange)'}},+(s.good/(s.good+s.bad)*100).toFixed(1)+'%'),
+                h('button',{style:{background:'none',border:'none',cursor:'pointer',color:'var(--tx3)',fontSize:18},onClick:()=>setSessions(ss=>ss.filter((_,j)=>j!==i))},'×')
+              ))
+            )
+          )
+      ),
+
+      /* ── ANALYSIS VIEW ── */
+      view==='analysis'&&h('div',{style:{padding:16,paddingBottom:32}},
+        h('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,marginBottom:16}},
+          h(StatCard,{label:'Total Parts',value:String(total),color:'var(--tx1)'}),
+          h(StatCard,{label:'FTQ',value:ftq+'%',color:'var(--ios-green)',accent:'var(--ios-green)'}),
+          h(StatCard,{label:'Scrap Rate',value:scrap+'%',color:'var(--ios-red)'}),
+          h(StatCard,{label:'Sessions',value:String(sessions.length)}),
+        ),
+        /* Ring */
+        h('div',{style:{background:'var(--bg2)',borderRadius:20,padding:20,display:'flex',alignItems:'center',justifyContent:'center',gap:24,marginBottom:16}},
+          h(RingGauge,{value:ftq,max:100,size:110,color:ftq>99?'var(--ios-green)':ftq>95?'var(--ios-orange)':'var(--ios-red)',label:ftq+'%',sublabel:'FTQ',strokeWidth:10}),
+          h('div',null,
+            h('div',{style:{marginBottom:8}},
+              h('div',{style:{fontSize:12,color:'var(--tx3)'}},'Good Parts'),
+              h('div',{style:{fontFamily:'var(--mono)',fontSize:24,fontWeight:700,color:'var(--ios-green)'}},totalGood)
+            ),
+            h('div',null,
+              h('div',{style:{fontSize:12,color:'var(--tx3)'}},'Scrap Parts'),
+              h('div',{style:{fontFamily:'var(--mono)',fontSize:24,fontWeight:700,color:'var(--ios-red)'}},totalBad)
+            )
+          )
+        ),
+        /* Dem cap */
+        h('div',{style:{background:'var(--bg2)',borderRadius:16,padding:16}},
+          h('div',{style:{fontSize:12,color:'var(--tx2)',textTransform:'uppercase',letterSpacing:.5,fontWeight:600,marginBottom:8}},'Demonstrated Daily Capacity (Col X)'),
+          h('div',{style:{fontFamily:'var(--mono)',fontSize:36,fontWeight:700,color:'var(--ios-blue)'}},calcDemCap(sessions)+' pcs'),
+          h('div',{style:{fontSize:12,color:'var(--tx3)',marginTop:4}},'MODE of last 4 sessions — feeds Excel col X')
+        )
+      )
+    )
+  );
+}
+
+/* ═══════════════════════════════════════════════
+   SUB-APP: STATION SETUP (manual fields)
+═══════════════════════════════════════════════ */
+function AppStationSetup({station,g,onSave,onBack}){
+  const [s,setS]=useState(station);
+  const u=k=>v=>setS(p=>({...p,[k]:v}));
+  const num=k=>v=>setS(p=>({...p,[k]:parseFloat(v)||0}));
+  const calc=calcStation(s,g);
+
+  return h('div',{className:'page',style:{background:'var(--bg)'}},
+    h(NavBar,{
+      title:'Station Setup',subtitle:'Configuration',
+      left:h('button',{className:'navbar-btn',onClick:onBack},'‹ Back'),
+      right:h('button',{className:'navbar-btn',style:{fontWeight:600},onClick:()=>onSave(s)},'Save'),
+    }),
+
+    h('div',{className:'scroll',style:{flex:1,paddingBottom:40}},
+
+      h('div',{className:'section',style:{marginTop:20}},
+        h('div',{className:'section-header'},'Identification'),
+        h('div',{className:'group'},
+          h('div',{className:'input-row'},h('div',{className:'input-label'},'Op ID'),h('input',{value:s.opId,onChange:e=>u('opId')(e.target.value),placeholder:'e.g. Ranger 2',className:'input-field'})),
+          h('div',{className:'input-row'},h('div',{className:'input-label'},'Name'),h('input',{value:s.opName,onChange:e=>u('opName')(e.target.value),placeholder:'e.g. Destacker MHLCT022',className:'input-field'})),
+          h('div',{className:'input-row'},h('div',{className:'input-label'},'Shared'),
+            h('select',{value:s.shared,onChange:e=>u('shared')(e.target.value),style:{textAlign:'right',color:'var(--tx2)',fontSize:15}},
+              h('option',{value:'NO'},'NO — Dedicated'),h('option',{value:'YES'},'YES — Shared'))
+          ),
+          h('div',{className:'input-row'},h('div',{className:'input-label'},'Machines (H)'),h('input',{type:'number',min:1,value:s.machines,onChange:e=>num('machines')(e.target.value),className:'input-field',inputMode:'numeric'})),
+          h('div',{className:'input-row'},h('div',{className:'input-label'},'Operators (E)'),h('input',{type:'number',min:0,value:s.ops,onChange:e=>num('ops')(e.target.value),className:'input-field',inputMode:'numeric'})),
+        )
+      ),
+
+      h('div',{className:'section'},
+        h('div',{className:'section-header'},'Lost Time · min/day'),
+        h('div',{className:'group'},
+          h('div',{className:'input-row'},h('div',{className:'input-label'},'Changeover (K)'),h('input',{type:'number',min:0,value:s.changeover,onChange:e=>num('changeover')(e.target.value),className:'input-field',inputMode:'decimal'}),h('div',{className:'input-unit'},'min')),
+          h('div',{className:'input-row'},h('div',{className:'input-label'},'Maintenance (L)'),h('input',{type:'number',min:0,value:s.maintenance,onChange:e=>num('maintenance')(e.target.value),className:'input-field',inputMode:'decimal'}),h('div',{className:'input-unit'},'min')),
+          h('div',{className:'input-row'},h('div',{className:'input-label'},'Allocation (M)'),h('input',{type:'number',min:0,value:s.allocation,onChange:e=>num('allocation')(e.target.value),className:'input-field',inputMode:'decimal'}),h('div',{className:'input-unit'},'min')),
+        )
+      ),
+
+      h('div',{className:'section'},
+        h('div',{className:'section-header'},'Capacity Parameters'),
+        h('div',{className:'group'},
+          h('div',{className:'input-row'},h('div',{className:'input-label'},'Parts/Cycle (Q)'),h('input',{type:'number',min:1,value:s.ppc,onChange:e=>num('ppc')(e.target.value),className:'input-field',inputMode:'numeric'})),
+          h('div',{className:'input-row'},h('div',{className:'input-label'},'FTQ (S)'),h('input',{type:'number',min:0,max:1,step:.001,value:s.ftq,onChange:e=>num('ftq')(e.target.value),className:'input-field',inputMode:'decimal'}),h('div',{className:'input-unit'},'0–1')),
+        )
+      ),
+
+      /* Live preview */
+      h('div',{className:'section'},
+        h('div',{className:'section-header'},'Calculated Preview'),
+        h('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}},
+          h(StatCard,{label:'CT (from samples)',value:calc.ct>0?calc.ct+'s':'—',color:'var(--ios-blue)'}),
+          h(StatCard,{label:'DT (from log)',value:calc.dtMin>0?calc.dtMin+'min':'—',color:'var(--ios-orange)'}),
+          h(StatCard,{label:'Scrap (from count)',value:calc.scrap>0?calc.scrap+'%':'—',color:'var(--ios-red)'}),
+          h(StatCard,{label:'Daily Cap (U)',value:calc.cap>0?calc.cap+' pcs':'—',color:RISK_COLOR[calc.risk]}),
+          h(StatCard,{label:'Daily Req',value:calc.req+' pcs',color:'var(--tx2)'}),
+          h(StatCard,{label:'Utilization',value:calc.util>0?Math.round(calc.util*100)+'%':'—',color:RISK_COLOR[calc.risk]}),
+        )
+      )
+    )
+  );
+}
+
+/* ═══════════════════════════════════════════════
+   STATION DETAIL PAGE
+═══════════════════════════════════════════════ */
+function PageStation({station,g,onUpdate,onBack,onDelete}){
+  const [subApp,setSubApp]=useState(null); // 'ct' | 'dt' | 'parts' | 'setup'
+  const calc=useMemo(()=>calcStation(station,g),[station,g]);
+  const rc=RISK_COLOR[calc.risk];
+
+  if(subApp==='ct') return h(AppCycleTime,{station,onSave:s=>{onUpdate(s);setSubApp(null)},onBack:()=>setSubApp(null)});
+  if(subApp==='dt') return h(AppDowntime,{station,onSave:s=>{onUpdate(s);setSubApp(null)},onBack:()=>setSubApp(null)});
+  if(subApp==='parts') return h(AppPartsCounter,{station,onSave:s=>{onUpdate(s);setSubApp(null)},onBack:()=>setSubApp(null)});
+  if(subApp==='setup') return h(AppStationSetup,{station,g,onSave:s=>{onUpdate(s);setSubApp(null)},onBack:()=>setSubApp(null)});
+
+  return h('div',{className:'page',style:{background:'var(--bg)'}},
+    h(NavBar,{
+      title:station.opId||'Station',
+      subtitle:station.opName||'Tap Setup to configure',
+      left:h('button',{className:'navbar-btn',onClick:onBack},'‹ Back'),
+      right:h('button',{className:'navbar-btn',style:{color:RISK_COLOR[calc.risk]},onClick:()=>setSubApp('setup')},'Setup'),
+    }),
+
+    h('div',{className:'scroll',style:{flex:1,paddingBottom:40}},
+
+      /* Hero metric */
+      h('div',{style:{margin:'16px',background:`linear-gradient(135deg,${rc}20,var(--bg2))`,border:`1px solid ${rc}30`,borderRadius:22,padding:20}},
+        h('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:16}},
+          h('div',null,
+            h('div',{style:{fontSize:12,color:'var(--tx2)',textTransform:'uppercase',letterSpacing:.5,fontWeight:600,marginBottom:4}},'Constraint Utilization'),
+            h('div',{style:{fontFamily:'var(--mono)',fontSize:44,fontWeight:700,color:rc,letterSpacing:-2}},calc.util>0?Math.round(calc.util*100)+'%':'—'),
+          ),
+          h(RingGauge,{value:Math.min(100,calc.util*100),max:100,size:80,color:rc,label:calc.util>0?Math.round(calc.util*100)+'%':'—',strokeWidth:7})
+        ),
+        h('div',{className:'progress-track',style:{height:8,marginBottom:8}},
+          h('div',{className:'progress-fill',style:{width:`${Math.min(100,calc.util*100)}%`,background:rc}})
+        ),
+        h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center'}},
+          h('div',{style:{fontSize:13,color:'var(--tx2)'}},calc.req+' req / '+calc.cap+' cap pcs/day'),
+          h('span',{className:'badge '+RISK_BADGE[calc.risk]},RISK_LABEL[calc.risk])
+        )
+      ),
+
+      /* Sub-app tiles */
+      h('div',{style:{padding:'0 16px 8px'}},
+        h('div',{style:{fontSize:12,color:'var(--tx3)',textTransform:'uppercase',letterSpacing:.5,fontWeight:600,marginBottom:10}},'Data Collection Tools')
+      ),
+      h('div',{className:'app-grid',style:{marginBottom:16}},
+        /* Cycle Time */
+        h('button',{className:'app-tile',onClick:()=>setSubApp('ct'),style:{background:'rgba(10,132,255,.12)',border:'1px solid rgba(10,132,255,.2)'}},
+          h('div',{className:'app-tile-icon'},'⏱'),
+          h('div',{style:{flex:1}}),
+          station.ctSamples&&station.ctSamples.length>0&&h('div',{style:{fontFamily:'var(--mono)',fontSize:22,fontWeight:700,color:'var(--ios-blue)'}},calcCT(station.ctSamples)+'s'),
+          h('div',{className:'app-tile-name',style:{color:'var(--ios-blue)'}},'Cycle Time'),
+          h('div',{className:'app-tile-sub'},station.ctSamples?.length||0,' samples')
+        ),
+        /* Downtime */
+        h('button',{className:'app-tile',onClick:()=>setSubApp('dt'),style:{background:'rgba(255,159,10,.12)',border:'1px solid rgba(255,159,10,.2)'}},
+          h('div',{className:'app-tile-icon'},'🔴'),
+          h('div',{style:{flex:1}}),
+          h('div',{style:{fontFamily:'var(--mono)',fontSize:22,fontWeight:700,color:'var(--ios-orange)'}},calcDT(station.dtEvents)+'m'),
+          h('div',{className:'app-tile-name',style:{color:'var(--ios-orange)'}},'Downtime'),
+          h('div',{className:'app-tile-sub'},station.dtEvents?.length||0,' events')
+        ),
+        /* Parts Counter */
+        h('button',{className:'app-tile',onClick:()=>setSubApp('parts'),style:{background:'rgba(48,209,88,.12)',border:'1px solid rgba(48,209,88,.2)'}},
+          h('div',{className:'app-tile-icon'},'📦'),
+          h('div',{style:{flex:1}}),
+          h('div',{style:{fontFamily:'var(--mono)',fontSize:22,fontWeight:700,color:'var(--ios-green)'}},
+            (() => {
+              const all=station.partsSessions||[];
+              const t=all.reduce((s,x)=>s+x.good+x.bad,0);
+              return t>0?t+' pcs':'—';
+            })()
+          ),
+          h('div',{className:'app-tile-name',style:{color:'var(--ios-green)'}},'Parts Counter'),
+          h('div',{className:'app-tile-sub'},station.partsSessions?.length||0,' sessions')
+        ),
+        /* Setup */
+        h('button',{className:'app-tile',onClick:()=>setSubApp('setup'),style:{background:'rgba(120,120,128,.1)',border:'1px solid rgba(120,120,128,.2)'}},
+          h('div',{className:'app-tile-icon'},'⚙️'),
+          h('div',{style:{flex:1}}),
+          h('div',{className:'app-tile-name'},'Configuration'),
+          h('div',{className:'app-tile-sub'},'Times, params, IDs')
+        ),
+      ),
+
+      /* Data summary */
+      h('div',{className:'section'},
+        h('div',{className:'section-header'},'Calculated Data Points'),
+        h('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}},
+          h(StatCard,{label:'Cycle Time (P)',value:calc.ct>0?calc.ct+'s':'No data',color:'var(--ios-blue)'}),
+          h(StatCard,{label:'Unplanned DT (N)',value:calc.dtMin>0?calc.dtMin+' min':'No data',color:'var(--ios-orange)'}),
+          h(StatCard,{label:'Scrap % (R)',value:calc.scrap>0?calc.scrap+'%':'No data',color:'var(--ios-red)'}),
+          h(StatCard,{label:'Dem. Cap (X)',value:calc.demCap>0?calc.demCap+' pcs':'No data',color:'var(--ios-green)'}),
+          h(StatCard,{label:'Gross Min (I)',value:calc.gross>0?Math.round(calc.gross)+' min':'—'}),
+          h(StatCard,{label:'Net Min (O)',value:calc.net>0?Math.round(calc.net)+' min':'—'}),
+        )
+      ),
+
+      /* Danger zone */
+      h('div',{className:'section'},
+        h('div',{className:'section-header'},'Station'),
+        h('div',{className:'group'},
+          h('button',{className:'dt-cat',style:{color:'var(--ios-red)'},onClick:()=>{if(typeof window.confirm==='function'?window.confirm('Delete this station?'):true)onDelete()}},
+            h('div',{style:{fontSize:16}},'🗑'),
+            h('div',{style:{flex:1,fontSize:17,color:'var(--ios-red)'}},'Delete Station'),
+          )
+        )
+      )
+    )
+  );
+}
+
+/* ═══════════════════════════════════════════════
+   PROJECT DETAIL — CONSTRAINT ID MOTHER APP
+═══════════════════════════════════════════════ */
+function PageProject({project,onUpdate,onBack,onDelete}){
+  const [tab,setTab]=useState('stations');
+  const [selStation,setSelStation]=useState(null);
+  const [showAddStation,setShowAddStation]=useState(false);
+  const [newOpId,setNewOpId]=useState('');
+  const [newOpName,setNewOpName]=useState('');
+
+  const updateStation=s=>onUpdate({...project,stations:project.stations.map(x=>x.id===s.id?s:x)});
+  const deleteStation=id=>onUpdate({...project,stations:project.stations.filter(x=>x.id!==id)});
+  const addStation=()=>{
+    const st={...defStation(),id:Date.now()+Math.random(),opId:newOpId,opName:newOpName};
+    onUpdate({...project,stations:[...project.stations,st]});
+    setNewOpId('');setNewOpName('');setShowAddStation(false);
+  };
+  const updateG=k=>v=>onUpdate({...project,[k]:v});
+  const updateGNum=k=>v=>onUpdate({...project,[k]:parseFloat(v)||0});
+
+  const stations=project.stations||[];
+  const calcs=useMemo(()=>stations.map(s=>calcStation(s,project)),[stations,project]);
+  const fails=calcs.filter(c=>c.risk==='failed').length;
+  const constraint=calcs.length>0?calcs.reduce((best,c,i)=>c.util>best.util?{...c,station:stations[i]}:best,{util:-1,station:null}):{util:0,risk:'none',ct:0,takt:0,demCap:0,station:null};
+
+  if(selStation){
+    const st=stations.find(s=>s.id===selStation);
+    if(!st){setSelStation(null);return null}
+    return h(PageStation,{
+      station:st,g:project,
+      onUpdate:s=>{updateStation(s);},
+      onBack:()=>setSelStation(null),
+      onDelete:()=>{deleteStation(st.id);setSelStation(null)},
+    });
+  }
+
+  return h('div',{className:'page',style:{background:'var(--bg)'}},
+    h(NavBar,{
+      title:project.name||'Project',
+      subtitle:project.partName||'Configure in General',
+      left:h('button',{className:'navbar-btn',onClick:onBack},'‹ Projects'),
+    }),
+
+    /* Tab bar */
+    h('div',{style:{
+      background:'rgba(0,0,0,.72)',backdropFilter:'blur(20px)',WebkitBackdropFilter:'blur(20px)',
+      borderBottom:'1px solid var(--sep)',
+      display:'flex',padding:'8px 12px',gap:4,flexShrink:0,
+    }},
+      [{id:'stations',label:'Stations'},{id:'general',label:'General'},{id:'summary',label:'Summary'},{id:'export',label:'Export'}].map(t=>
+        h('button',{key:t.id,onClick:()=>setTab(t.id),style:{
+          flex:1,padding:'7px 4px',borderRadius:8,border:'none',cursor:'pointer',
+          fontSize:12,fontWeight:600,letterSpacing:-.2,
+          background:tab===t.id?'var(--bg3)':'transparent',
+          color:tab===t.id?'var(--tx1)':'var(--tx3)',
+        }},t.label)
+      )
+    ),
+
+    h('div',{className:'scroll',style:{flex:1,paddingBottom:40}},
+
+      /* ══════ STATIONS TAB ══════ */
+      tab==='stations'&&h('div',null,
+
+        /* Summary bar */
+        h('div',{style:{margin:'16px 16px 8px',background:'var(--bg2)',borderRadius:16,padding:14,display:'flex',alignItems:'center',gap:12}},
+          h('div',{style:{flex:1}},
+            h('div',{style:{fontSize:12,color:'var(--tx3)',textTransform:'uppercase',letterSpacing:.5,marginBottom:2}},'Operations'),
+            h('div',{style:{fontFamily:'var(--mono)',fontSize:24,fontWeight:700,color:'var(--tx1)'}},stations.length)
+          ),
+          fails>0&&h('div',{style:{textAlign:'right'}},
+            h('div',{style:{fontSize:12,color:'var(--ios-red)',textTransform:'uppercase',letterSpacing:.5,marginBottom:2}},'Failed'),
+            h('div',{style:{fontFamily:'var(--mono)',fontSize:24,fontWeight:700,color:'var(--ios-red)'}},fails)
+          ),
+          constraint.station&&h('div',{style:{textAlign:'right'}},
+            h('div',{style:{fontSize:11,color:'var(--tx3)'}},constraint.station.opId),
+            h('div',{style:{fontFamily:'var(--mono)',fontSize:14,fontWeight:700,color:RISK_COLOR[constraint.risk]}},
+              constraint.util>0?Math.round(constraint.util*100)+'% util':'no data')
+          )
+        ),
+
+        /* Station list */
+        stations.length===0
+          ?h('div',{style:{padding:'48px 32px',textAlign:'center',color:'var(--tx3)'}},
+            h('div',{style:{fontSize:60,marginBottom:12}},'🏭'),
+            h('p',{style:{fontSize:17,fontWeight:600,color:'var(--tx2)',marginBottom:6}},'No stations yet'),
+            h('p',{style:{fontSize:15,color:'var(--tx3)'}},'"+ Add" to get started'),
+          )
+          :h('div',{className:'group',style:{margin:'0 16px 16px'}},
+            stations.map((st,i)=>{
+              const c=calcs[i];
+              const rc=RISK_COLOR[c.risk];
+              const pct=c.util>0?Math.min(100,Math.round(c.util*100)):0;
+              const missing=[];
+              if(!st.ctSamples?.length) missing.push('CT');
+              if(!st.dtEvents?.length&&c.dtMin===0&&st.allocation===0) missing.push('DT');
+              return h('button',{key:st.id,
+                onClick:()=>setSelStation(st.id),
+                style:{display:'flex',alignItems:'center',gap:10,padding:'12px 14px',width:'100%',background:'none',cursor:'pointer',textAlign:'left',borderBottom:'1px solid var(--sep)'}
+              },
+                h('div',{style:{width:42,height:42,borderRadius:12,background:`${rc}20`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}},
+                  h('div',{style:{fontFamily:'var(--mono)',fontSize:11,fontWeight:700,color:rc}},i+1)
+                ),
+                h('div',{style:{flex:1,minWidth:0}},
+                  h('div',{style:{display:'flex',alignItems:'center',gap:6,marginBottom:2}},
+                    h('div',{style:{fontSize:15,fontWeight:600,color:'var(--tx1)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',flex:1}},st.opId||'Station '+(i+1)),
+                    c.risk!=='none'&&h('span',{className:'badge '+RISK_BADGE[c.risk],style:{fontSize:9}},RISK_LABEL[c.risk])
+                  ),
+                  h('div',{style:{fontSize:12,color:'var(--tx3)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',marginBottom:4}},st.opName||'Tap to configure'),
+                  c.util>0&&h('div',{className:'progress-track',style:{height:3}},
+                    h('div',{className:'progress-fill',style:{width:pct+'%',background:rc}})
+                  ),
+                  missing.length>0&&h('div',{style:{fontSize:10,color:'var(--ios-orange)',marginTop:3}},'Missing: '+missing.join(', '))
+                ),
+                h('div',{style:{display:'flex',flexDirection:'column',alignItems:'flex-end',gap:2,flexShrink:0}},
+                  c.util>0&&h('div',{style:{fontFamily:'var(--mono)',fontSize:15,fontWeight:700,color:rc}},pct+'%'),
+                  c.cap>0&&h('div',{style:{fontSize:11,color:'var(--tx3)'}},c.cap+' pcs'),
+                  h('div',{style:{fontSize:14,color:'var(--tx3)'}},'›')
+                )
+              );
+            })
+          ),
+
+        /* Add station */
+        h('div',{style:{padding:'8px 16px 16px'}},
+          h('button',{
+            className:'btn-tinted',style:{width:'100%'},
+            onClick:()=>setShowAddStation(true),
+          },'＋  Add Station / Operation')
+        )
+      ),
+
+      /* ══════ GENERAL TAB ══════ */
+      tab==='general'&&h('div',null,
+        h('div',{className:'section',style:{marginTop:20}},
+          h('div',{className:'section-header'},'Product Information'),
+          h('div',{className:'group'},
+            ['customer','program','partName'].map(k=>h('div',{key:k,className:'input-row'},
+              h('div',{className:'input-label',style:{minWidth:120}},k==='customer'?'Customer':k==='program'?'Program':'Part Name'),
+              h('input',{value:project[k]||'',onChange:e=>updateG(k)(e.target.value),
+                placeholder:k==='customer'?'GM':k==='program'?'Low Content':'FTZM',
+                className:'input-field'})
+            )),
+            h('div',{className:'input-row'},h('div',{className:'input-label',style:{minWidth:120}},'Cust Part # (E10)'),h('input',{value:project.custPartNum||'',onChange:e=>updateG('custPartNum')(e.target.value),placeholder:'13540925',className:'input-field'})),
+            h('div',{className:'input-row'},h('div',{className:'input-label',style:{minWidth:120}},'Int Part # (E11)'),h('input',{value:project.intPartNum||'',onChange:e=>updateG('intPartNum')(e.target.value),placeholder:'DC 500',className:'input-field'})),
+          )
+        ),
+
+        h('div',{className:'section'},
+          h('div',{className:'section-header'},'Demand · F12, F14'),
+          h('div',{className:'group'},
+            h('div',{className:'input-row'},h('div',{className:'input-label'},'SDC (F12)'),h('input',{type:'number',value:project.sdc,onChange:e=>updateGNum('sdc')(e.target.value),className:'input-field',inputMode:'decimal'}),h('div',{className:'input-unit'},'pcs/day')),
+            h('div',{className:'input-row'},h('div',{className:'input-label'},'LCR (F14)'),h('input',{type:'number',value:project.lcr,onChange:e=>updateGNum('lcr')(e.target.value),className:'input-field',inputMode:'decimal'}),h('div',{className:'input-unit'},'pcs/wk')),
+          )
+        ),
+
+        h('div',{className:'section'},
+          h('div',{className:'section-header'},'Running Line · K8–K25'),
+          h('div',{className:'group'},
+            h('div',{className:'input-row'},h('div',{className:'input-label'},'APW Days'),h('input',{type:'number',min:1,max:7,value:project.apwDays,onChange:e=>updateGNum('apwDays')(e.target.value),className:'input-field',inputMode:'numeric'})),
+            h('div',{className:'input-row'},h('div',{className:'input-label'},'MPW Days'),h('input',{type:'number',min:1,max:7,value:project.mpwDays,onChange:e=>updateGNum('mpwDays')(e.target.value),className:'input-field',inputMode:'numeric'})),
+            h('div',{className:'input-row'},h('div',{className:'input-label'},'Hours/Day (K10)'),h('input',{type:'number',step:.5,value:project.hoursDay,onChange:e=>updateGNum('hoursDay')(e.target.value),className:'input-field',inputMode:'decimal'}),h('div',{className:'input-unit'},'hrs')),
+            h('div',{className:'input-row'},h('div',{className:'input-label'},'Weeks/Year (K13)'),h('input',{type:'number',value:project.weeksYear,onChange:e=>updateGNum('weeksYear')(e.target.value),className:'input-field',inputMode:'numeric'})),
+            h('div',{className:'input-row'},h('div',{className:'input-label'},'Days/Year (K14)'),h('input',{type:'number',max:235,value:project.daysYear,onChange:e=>updateGNum('daysYear')(e.target.value),className:'input-field',inputMode:'numeric'})),
+            h('div',{className:'input-row'},h('div',{className:'input-label'},'Shifts/Day (K24)'),h('input',{type:'number',min:1,max:3,value:project.shiftsDay,onChange:e=>updateGNum('shiftsDay')(e.target.value),className:'input-field',inputMode:'numeric'})),
+            h('div',{className:'input-row'},h('div',{className:'input-label'},'Hours/Shift (K25)'),h('input',{type:'number',step:.5,value:project.hoursShift,onChange:e=>updateGNum('hoursShift')(e.target.value),className:'input-field',inputMode:'decimal'}),h('div',{className:'input-unit'},'hrs')),
+            h('div',{className:'input-row'},h('div',{className:'input-label'},'Sched Hrs (K18)'),h('input',{type:'number',step:.5,value:project.schedHrs,onChange:e=>updateGNum('schedHrs')(e.target.value),className:'input-field',inputMode:'decimal'}),h('div',{className:'input-unit'},'hrs')),
+            h('div',{className:'input-row'},h('div',{className:'input-label'},'Lunch+Mtgs (AF24)'),h('input',{type:'number',value:project.lunchMin,onChange:e=>updateGNum('lunchMin')(e.target.value),className:'input-field',inputMode:'decimal'}),h('div',{className:'input-unit'},'min/day')),
+          )
+        )
+      ),
+
+      /* ══════ SUMMARY TAB ══════ */
+      tab==='summary'&&h('div',{style:{padding:'16px',paddingBottom:40}},
+
+        /* Project header */
+        h('div',{style:{background:'var(--bg2)',borderRadius:20,padding:20,marginBottom:16}},
+          h('div',{style:{fontSize:12,color:'var(--tx3)',textTransform:'uppercase',letterSpacing:.5,marginBottom:4}},'Constraint Analysis'),
+          h('div',{style:{fontSize:22,fontWeight:700,color:'var(--tx1)',letterSpacing:-.5,marginBottom:2}},project.partName||'—'),
+          h('div',{style:{fontSize:15,color:'var(--tx2)'}},project.customer+' · '+project.program),
+          h('div',{style:{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:8,marginTop:12}},
+            h('div',{style:{textAlign:'center'}},h('div',{style:{fontSize:12,color:'var(--tx3)'}},'SDC'),h('div',{style:{fontFamily:'var(--mono)',fontSize:17,fontWeight:700}},project.sdc)),
+            h('div',{style:{textAlign:'center'}},h('div',{style:{fontSize:12,color:'var(--tx3)'}},'MCR'),h('div',{style:{fontFamily:'var(--mono)',fontSize:17,fontWeight:700}},Math.round(project.sdc*project.apwDays*1.15))),
+            h('div',{style:{textAlign:'center'}},h('div',{style:{fontSize:12,color:'var(--tx3)'}},'Takt'),h('div',{style:{fontFamily:'var(--mono)',fontSize:17,fontWeight:700}},project.sdc>0?+(project.hoursDay*3600/project.sdc).toFixed(1)+'s':'—')),
+          )
+        ),
+
+        /* Constraint heat map */
+        stations.length>0&&h('div',{style:{marginBottom:16}},
+          h('div',{style:{fontSize:12,color:'var(--tx3)',textTransform:'uppercase',letterSpacing:.5,fontWeight:600,marginBottom:8}},'Constraint Analysis'),
+          h('div',{style:{display:'flex',flexDirection:'column',gap:6}},
+            [...stations.map((st,i)=>({st,c:calcs[i]}))].sort((a,b)=>b.c.util-a.c.util).map(({st,c})=>{
+              const rc=RISK_COLOR[c.risk];
+              const pct=c.util>0?Math.min(100,Math.round(c.util*100)):0;
+              return h('div',{key:st.id,style:{background:'var(--bg2)',borderRadius:12,padding:'10px 14px',borderLeft:`3px solid ${rc}`}},
+                h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:5}},
+                  h('div',{style:{fontSize:14,fontWeight:600,color:'var(--tx1)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',flex:1}},st.opId||'—'),
+                  h('div',{style:{fontFamily:'var(--mono)',fontSize:14,fontWeight:700,color:rc,flexShrink:0,marginLeft:8}},pct>0?pct+'%':'—')
+                ),
+                h('div',{style:{fontSize:11,color:'var(--tx3)',marginBottom:5,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}},st.opName||'—'),
+                c.util>0&&h('div',{className:'progress-track',style:{height:4}},
+                  h('div',{className:'progress-fill',style:{width:pct+'%',background:rc}})
+                )
+              );
+            })
+          )
+        ),
+
+        /* GM Checklist */
+        h('div',{style:{background:'var(--bg2)',borderRadius:16,marginBottom:16}},
+          h('div',{style:{padding:'14px 16px 8px',fontSize:12,fontWeight:700,color:'var(--tx2)',textTransform:'uppercase',letterSpacing:.5}},'GM Checklist'),
+          ...[
+            ['Capacity covers requirement?', constraint.util>0&&constraint.util<=1],
+            ['Scheduled hrs ≤ contracted?', project.schedHrs<=project.hoursDay],
+            ['≤ 235 days/year?', project.daysYear<=235],
+            ['CT at constraint ≤ takt?', constraint.ct>0&&constraint.takt>0&&constraint.ct<=constraint.takt],
+            ['Demonstrated cap ≥ SDC?', constraint.demCap>0&&constraint.demCap>=project.sdc],
+          ].map(([q,ok])=>h('div',{key:q,style:{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'10px 16px',borderTop:'1px solid var(--sep)'}},
+            h('span',{style:{fontSize:14,color:'var(--tx1)',flex:1,paddingRight:10,lineHeight:1.5}},q),
+            h('span',{className:'badge '+(ok?'badge-green':'badge-red')},ok?'YES':'NO')
+          ))
+        )
+      ),
+
+      /* ══════ EXPORT TAB ══════ */
+      tab==='export'&&h('div',{style:{padding:'16px',paddingBottom:40}},
+
+        h('div',{style:{background:'var(--bg2)',borderRadius:20,padding:20,marginBottom:16,textAlign:'center'}},
+          h('div',{style:{fontSize:48,marginBottom:12}},'📊'),
+          h('div',{style:{fontSize:17,fontWeight:600,color:'var(--tx1)',marginBottom:4}},'Export to Excel'),
+          h('div',{style:{fontSize:14,color:'var(--tx2)'}},
+            stations.length+' stations · all measured data points\nReady for GM Constraint ID Workbook'
+          )
+        ),
+
+        h('div',{style:{display:'flex',flexDirection:'column',gap:10,marginBottom:24}},
+          /* Data readiness */
+          stations.map(st=>{
+            const c=calcStation(st,project);
+            const hasCT=st.ctSamples&&st.ctSamples.length>0;
+            const hasDT=true; // always — defaults to 0
+            const hasParts=st.partsSessions&&st.partsSessions.length>0;
+            const ready=hasCT&&hasParts;
+            return h('div',{key:st.id,style:{background:'var(--bg2)',borderRadius:12,padding:'12px 14px',display:'flex',alignItems:'center',gap:10}},
+              h('div',{style:{width:36,height:36,borderRadius:10,background:ready?'rgba(48,209,88,.15)':'rgba(255,159,10,.15)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:16}},ready?'✅':'⚠️'),
+              h('div',{style:{flex:1}},
+                h('div',{style:{fontSize:14,fontWeight:600,color:'var(--tx1)'}},st.opId||'Station'),
+                h('div',{style:{fontSize:11,color:'var(--tx3)',marginTop:2}},
+                  [hasCT?'✓ CT':'✗ CT',hasDT?'✓ DT':'',hasParts?'✓ Parts':'✗ Parts'].filter(Boolean).join(' · ')
+                )
+              ),
+              h('div',{style:{fontFamily:'var(--mono)',fontSize:12,color:RISK_COLOR[c.risk]}},c.util>0?Math.round(c.util*100)+'%':'—')
+            );
+          })
+        ),
+
+        h('button',{
+          className:'btn-primary',
+          onClick:()=>doExport(project),
+        },'⬇  Export to Excel (.xlsx)'),
+
+        h('div',{style:{marginTop:12,fontSize:13,color:'var(--tx3)',textAlign:'center',lineHeight:1.6}},'Exports: Constraint ID sheet, General Info, and Summary matching the original GM workbook format.')
+      )
+    ),
+
+    /* Add station sheet */
+    showAddStation&&h('div',null,
+      h('div',{className:'sheet-backdrop',onClick:()=>setShowAddStation(false)}),
+      h('div',{className:'sheet'},
+        h('div',{className:'sheet-handle'}),
+        h('div',{className:'sheet-header'},
+          h('button',{className:'navbar-btn',onClick:()=>setShowAddStation(false)},'Cancel'),
+          h('div',{className:'t-headline'},'New Station'),
+          h('button',{className:'navbar-btn',style:{fontWeight:700,color:'var(--ios-blue)'},onClick:addStation},'Add')
+        ),
+        h('div',{style:{padding:'12px 0 24px'}},
+          h('div',{className:'group',style:{margin:'0 16px'}},
+            h('div',{className:'input-row'},h('div',{className:'input-label'},'Op ID'),h('input',{value:newOpId,onChange:e=>setNewOpId(e.target.value),placeholder:'e.g. Ranger 2',className:'input-field',autoFocus:true})),
+            h('div',{className:'input-row'},h('div',{className:'input-label'},'Name'),h('input',{value:newOpName,onChange:e=>setNewOpName(e.target.value),placeholder:'e.g. Destacker MHLCT022',className:'input-field'})),
+          )
+        )
+      )
+    )
+  );
+}
+
+/* ═══════════════════════════════════════════════
+   EXPORT ENGINE
+═══════════════════════════════════════════════ */
+function doExport(project){
+  const g=project;
+  const wb=XLSX.utils.book_new();
+
+  /* Sheet 1: Constraint ID */
+  const hdr=['B: Op ID','C: Operation','D: Shared','E: Operators','H: Machines',
+    'K: Changeover(min)','L: Maintenance(min)','M: Allocation(min)','N: Unplanned DT(min)',
+    'I: Gross Min','O: Net Min','P: Cycle Time(s)','Q: Parts/Cycle','R: Scrap%','S: FTQ',
+    'U: Daily Cap','W: Daily Req','Utilization%','Risk','X: Dem.Cap','CT Samples','DT Events'];
+  const rows=[hdr];
+  project.stations.forEach(st=>{
+    const c=calcStation(st,g);
+    rows.push([
+      st.opId,st.opName,st.shared,st.ops,st.machines,
+      st.changeover,st.maintenance,st.allocation,+c.dtMin.toFixed(1),
+      +c.gross.toFixed(1),+c.net.toFixed(1),
+      c.ct,st.ppc,+c.scrap.toFixed(2),st.ftq,
+      c.cap,c.req,c.util>0?+(c.util*100).toFixed(1)+'%':'—',RISK_LABEL[c.risk].replace('—','none'),c.demCap,
+      (st.ctSamples||[]).length,(st.dtEvents||[]).length,
+    ]);
+  });
+  const ws1=XLSX.utils.aoa_to_sheet(rows);
+  ws1['!cols']=hdr.map((_,i)=>({wch:i<2?22:13}));
+  XLSX.utils.book_append_sheet(wb,ws1,'Constraint ID');
+
+  /* Sheet 2: General Info */
+  const mcr=Math.round(g.sdc*g.apwDays*1.15);
+  const takt=g.sdc>0?+(g.hoursDay*3600/g.sdc).toFixed(2):'—';
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([
+    ['GM Constraint Identification Workbook — FlowOps Export'],['Generated:',new Date().toLocaleString()],[''],
+    ['SECTION 1 — GENERAL INFORMATION'],[''],
+    ['Customer (E5)',g.customer],['Program (E8)',g.program],
+    ['Part Name (E9)',g.partName],['Customer Part # (E10)',g.custPartNum],
+    ['Internal Part # (E11)',g.intPartNum],[''],
+    ['SDC pcs/day (F12)',g.sdc],['LCR pcs/week (F14)',g.lcr],
+    ['MCR (F12×K8×1.15)',mcr],['Takt Time sec',takt],[''],
+    ['RUNNING LINE DATA'],[''],
+    ['APW Days/Week (K8)',g.apwDays],['MPW Days/Week (K9)',g.mpwDays],
+    ['Hours/Day (K10)',g.hoursDay],['Weeks/Year (K13)',g.weeksYear],
+    ['Days/Year (K14)',g.daysYear],['Shifts/Day (K24)',g.shiftsDay],
+    ['Hours/Shift (K25)',g.hoursShift],['Sched Hrs/Day (K18)',g.schedHrs],
+    ['Lunch+Meetings (AF24)',g.lunchMin],
+  ]),'General Info');
+
+  /* Sheet 3: CT Samples */
+  const ctRows=[['Station Op ID','Op Name','Sample #','CT (seconds)','Timestamp']];
+  project.stations.forEach(st=>{
+    (st.ctSamples||[]).forEach((s,i)=>ctRows.push([st.opId,st.opName,i+1,s.value,new Date(s.ts).toLocaleString()]));
+  });
+  const wsCT=XLSX.utils.aoa_to_sheet(ctRows);wsCT['!cols']=[{wch:18},{wch:28},{wch:10},{wch:14},{wch:22}];
+  XLSX.utils.book_append_sheet(wb,wsCT,'CT Samples');
+
+  /* Sheet 4: DT Events */
+  const dtRows=[['Station Op ID','Op Name','Category','Minutes','Note','Timestamp']];
+  project.stations.forEach(st=>{
+    (st.dtEvents||[]).forEach(ev=>dtRows.push([st.opId,st.opName,ev.label,ev.minutes,ev.note||'',new Date(ev.ts).toLocaleString()]));
+  });
+  const wsDT=XLSX.utils.aoa_to_sheet(dtRows);wsDT['!cols']=[{wch:18},{wch:28},{wch:22},{wch:10},{wch:22},{wch:22}];
+  XLSX.utils.book_append_sheet(wb,wsDT,'Downtime Log');
+
+  /* Sheet 5: Parts / Quality */
+  const qRows=[['Station Op ID','Op Name','Session','Good','Bad','FTQ%','Shift','Timestamp']];
+  project.stations.forEach(st=>{
+    (st.partsSessions||[]).forEach((s,i)=>qRows.push([st.opId,st.opName,i+1,s.good,s.bad,+(s.good/(s.good+s.bad)*100).toFixed(2),s.shift,new Date(s.ts).toLocaleString()]));
+  });
+  const wsQ=XLSX.utils.aoa_to_sheet(qRows);wsQ['!cols']=[{wch:18},{wch:28},{wch:10},{wch:8},{wch:8},{wch:10},{wch:10},{wch:22}];
+  XLSX.utils.book_append_sheet(wb,wsQ,'Quality Log');
+
+  /* Sheet 6: Summary */
+  const sorted=[...project.stations].map(s=>({...s,...calcStation(s,g)})).sort((a,b)=>b.util-a.util);
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([
+    ['GM CONSTRAINT ID — SUMMARY'],['Part:',g.partName,'Customer:',g.customer],
+    ['SDC:',g.sdc,'pcs/day','MCR:',mcr,'pcs/wk'],[''],
+    ['TOP CONSTRAINTS (sorted by utilization)'],
+    ['Rank','Op ID','Operation','CT(s)','Cap/day','Req','Util%','Risk','Dem.Cap'],
+    ...sorted.map((s,i)=>[i+1,s.opId,s.opName,s.ct,s.cap,s.req,s.util>0?+(s.util*100).toFixed(1)+'%':'—',RISK_LABEL[s.risk],s.demCap]),
+    [''],['GM CHECKLIST'],
+    ['Capacity covers requirement?',sorted[0]&&sorted[0].util<=1?'YES':'NO'],
+    ['Sched hrs ≤ contracted?',g.schedHrs<=g.hoursDay?'YES':'NO'],
+    ['≤ 235 days/year?',g.daysYear<=235?'YES':'NO'],
+  ]),'Summary');
+
+  const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  a.download=`FlowOps_${g.partName||'export'}_${new Date().toISOString().slice(0,10)}.xlsx`;
+  a.click();
+}
+
+/* ═══════════════════════════════════════════════
+   HOME SCREEN
+═══════════════════════════════════════════════ */
+function HomeScreen({projects,onCreate,onOpen,onDelete}){
+  const [showNew,setShowNew]=useState(false);
+  const [newName,setNewName]=useState('');
+  const [newPart,setNewPart]=useState('');
+
+  const create=()=>{
+    const p={...defProject(),name:newName||'New Project',partName:newPart};
+    onCreate(p);setShowNew(false);setNewName('');setNewPart('');
+  };
+
+  // global stats
+  const totalStations=projects.reduce((s,p)=>s+p.stations.length,0);
+  const totalSamples=projects.reduce((s,p)=>s+p.stations.reduce((ss,st)=>ss+(st.ctSamples||[]).length,0),0);
+
+  return h('div',{className:'page',style:{background:'var(--bg)'}},
+
+    /* Large title nav */
+    h('div',{className:'header-blur'},
+      h('div',{style:{padding:'12px 20px 8px',display:'flex',justifyContent:'space-between',alignItems:'flex-end'}},
+        h('div',null,
+          h('div',{style:{fontSize:11,fontWeight:600,color:'var(--tx3)',letterSpacing:1,textTransform:'uppercase',marginBottom:2}},'FlowOps'),
+          h('div',{className:'t-largetitle'},'Projects')
+        ),
+        h('button',{className:'btn-icon',onClick:()=>setShowNew(true),style:{background:'var(--ios-blue)',color:'#fff'}},'+')
+      )
+    ),
+
+    h('div',{className:'scroll',style:{flex:1,paddingBottom:40}},
+
+      /* Overview stats */
+      projects.length>0&&h('div',{style:{padding:'16px',paddingBottom:8}},
+        h('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:8}},
+          h(StatCard,{label:'Projects',value:String(projects.length),color:'var(--ios-blue)'}),
+          h(StatCard,{label:'Stations',value:String(totalStations),color:'var(--ios-green)'}),
+          h(StatCard,{label:'CT Samples',value:String(totalSamples),color:'var(--ios-orange)'}),
+        )
+      ),
+
+      /* Project list */
+      projects.length===0
+        ?h('div',{style:{padding:'80px 32px',textAlign:'center'}},
+          h('div',{style:{fontSize:72,marginBottom:16}},'🏭'),
+          h('div',{style:{fontSize:22,fontWeight:700,color:'var(--tx1)',marginBottom:8}},'Welcome to FlowOps'),
+          h('div',{style:{fontSize:16,color:'var(--tx2)',lineHeight:1.6,marginBottom:32}},'Measure cycle times, track downtime, count parts — and export directly to the GM Constraint ID Workbook.'),
+          h('button',{className:'btn-primary',onClick:()=>setShowNew(true)},'Create Your First Project')
+        )
+        :h('div',{style:{padding:'8px 16px'}},
+          projects.map(p=>{
+            const stations=p.stations||[];
+            const calcs=stations.map(s=>calcStation(s,p));
+            const fails=calcs.filter(c=>c.risk==='failed').length;
+            const highs=calcs.filter(c=>c.risk==='high').length;
+            const withData=stations.filter(s=>(s.ctSamples||[]).length>0).length;
+            const pct=stations.length>0?Math.round(withData/stations.length*100):0;
+            return h('button',{key:p.id,onClick:()=>onOpen(p.id),
+              style:{display:'flex',gap:14,padding:'16px',background:'var(--bg2)',borderRadius:18,width:'100%',border:'none',cursor:'pointer',textAlign:'left',marginBottom:10,transition:'transform .1s'},
+              onTouchStart:ev=>ev.currentTarget.style.transform='scale(.98)',
+              onTouchEnd:ev=>ev.currentTarget.style.transform='',
+            },
+              h('div',{style:{width:52,height:52,borderRadius:14,background:'rgba(10,132,255,.15)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:26,flexShrink:0}},'🏭'),
+              h('div',{style:{flex:1,minWidth:0}},
+                h('div',{style:{fontSize:17,fontWeight:700,color:'var(--tx1)',marginBottom:2,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}},p.name),
+                h('div',{style:{fontSize:13,color:'var(--tx2)',marginBottom:6,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}},p.partName||p.program||p.customer),
+                h('div',{style:{display:'flex',gap:6,alignItems:'center',marginBottom:6}},
+                  h('div',{style:{fontSize:12,color:'var(--tx3)'}},stations.length+' stations'),
+                  stations.length>0&&h('div',{style:{width:3,height:3,borderRadius:2,background:'var(--bg4)'}}),
+                  stations.length>0&&h('div',{style:{fontSize:12,color:'var(--tx3)'}},pct+'% with data'),
+                  fails>0&&h('span',{className:'badge badge-red',style:{fontSize:9}},fails+' FAIL'),
+                  highs>0&&h('span',{className:'badge badge-orange',style:{fontSize:9}},highs+' HIGH'),
+                ),
+                stations.length>0&&h('div',{className:'progress-track',style:{height:3}},
+                  h('div',{className:'progress-fill',style:{width:pct+'%',background:'var(--ios-blue)'}})
+                )
+              ),
+              h('div',{style:{color:'var(--tx3)',fontSize:18,alignSelf:'center'}},'›')
+            );
+          })
+        )
+    ),
+
+    /* New project sheet */
+    showNew&&h('div',null,
+      h('div',{className:'sheet-backdrop',onClick:()=>setShowNew(false)}),
+      h('div',{className:'sheet'},
+        h('div',{className:'sheet-handle'}),
+        h('div',{className:'sheet-header'},
+          h('button',{className:'navbar-btn',onClick:()=>setShowNew(false)},'Cancel'),
+          h('div',{className:'t-headline'},'New Project'),
+          h('button',{className:'navbar-btn',style:{fontWeight:700,color:'var(--ios-blue)'},onClick:create},'Create')
+        ),
+        h('div',{style:{padding:'12px 0 32px'}},
+          h('div',{className:'group',style:{margin:'0 16px'}},
+            h('div',{className:'input-row'},
+              h('div',{className:'input-label'},'Project Name'),
+              h('input',{value:newName,onChange:e=>setNewName(e.target.value),placeholder:'e.g. Low Content Line A',className:'input-field',autoFocus:true})
+            ),
+            h('div',{className:'input-row'},
+              h('div',{className:'input-label'},'Part Name'),
+              h('input',{value:newPart,onChange:e=>setNewPart(e.target.value),placeholder:'e.g. FTZM',className:'input-field'})
+            ),
+          ),
+          h('div',{style:{padding:'12px 16px 0',fontSize:13,color:'var(--tx3)',lineHeight:1.5}},'You can fill in all details (SDC, LCR, program, part numbers) after creating the project.')
+        )
+      )
+    )
+  );
+}
+
+/* ═══════════════════════════════════════════════
+   ROOT APP
+═══════════════════════════════════════════════ */
+function App(){
+  const saved=hydrate();
+  const [projects,setProjects]=useState(saved?.projects||[]);
+  const [openProjectId,setOpenProjectId]=useState(null);
+
+  useEffect(()=>{persist({projects});},[projects]);
+
+  const createProject=p=>setProjects(ps=>[...ps,p]);
+  const updateProject=p=>setProjects(ps=>ps.map(x=>x.id===p.id?p:x));
+  const deleteProject=id=>setProjects(ps=>ps.filter(x=>x.id!==id));
+
+  const openProject=projects.find(p=>p.id===openProjectId);
+
+  if(openProject){
+    return h(PageProject,{
+      project:openProject,
+      onUpdate:updateProject,
+      onBack:()=>setOpenProjectId(null),
+      onDelete:()=>{deleteProject(openProject.id);setOpenProjectId(null)},
+    });
+  }
+
+  return h(HomeScreen,{
+    projects,
+    onCreate:createProject,
+    onOpen:id=>setOpenProjectId(id),
+    onDelete:deleteProject,
+  });
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+</script>
+</body>
+</html>
